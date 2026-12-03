@@ -1025,3 +1025,316 @@ window.LOTTO_PLUGINS.push({
     }
   });
 })();
+// 1. 🎰 水果拉霸機
+  {
+    id: 'slot-machine',
+    title: '🎰 幸運拉霸機',
+    label: '拉霸機',
+    preview() {
+      return `
+        <div class="lp-prev-box" style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;">
+          <div style="width:44px;height:52px;border-radius:10px;background:#fff;border:2px solid #f59e0b;display:grid;place-items:center;font-size:24px;">⭐</div>
+          <div style="width:44px;height:52px;border-radius:10px;background:#fff;border:2px solid #f59e0b;display:grid;place-items:center;font-size:24px;">⭐</div>
+          <div style="width:44px;height:52px;border-radius:10px;background:#fff;border:2px solid #f59e0b;display:grid;place-items:center;font-size:24px;">⭐</div>
+        </div>
+      `;
+    },
+    render(host, ctx) {
+      const chosen = ctx.pickReward();
+      const icons = ['⭐', '💎', '👑', '🍀', '🚀', '🎁'];
+      const targetIcon = chosen.stars >= 5 ? '👑' : (chosen.stars >= 3 ? '💎' : '⭐');
+
+      host.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:13px;color:var(--mut);font-weight:700;margin-bottom:10px;">按下拉桿，看看轉出什麼好運！</div>
+          <div style="display:inline-flex;gap:10px;padding:14px 18px;border-radius:18px;background:linear-gradient(180deg,#fef3c7,#fde68a);border:3px solid #f59e0b;box-shadow:0 8px 20px rgba(245,158,11,.2);">
+            <div class="sm-reel" style="width:68px;height:78px;border-radius:12px;background:#fff;border:2px solid #d97706;display:grid;place-items:center;font-size:38px;font-weight:900;">❓</div>
+            <div class="sm-reel" style="width:68px;height:78px;border-radius:12px;background:#fff;border:2px solid #d97706;display:grid;place-items:center;font-size:38px;font-weight:900;">❓</div>
+            <div class="sm-reel" style="width:68px;height:78px;border-radius:12px;background:#fff;border:2px solid #d97706;display:grid;place-items:center;font-size:38px;font-weight:900;">❓</div>
+          </div>
+          <div style="margin-top:14px;">
+            <button id="smSpinBtn" class="tbtn primary" style="padding:10px 24px;font-size:15px;border-radius:14px;">🕹️ 拉下拉桿</button>
+          </div>
+        </div>
+      `;
+
+      const reels = [...host.querySelectorAll('.sm-reel')];
+      const btn = host.querySelector('#smSpinBtn');
+      let spinning = false;
+
+      btn.addEventListener('click', () => {
+        if (spinning) return;
+        spinning = true;
+        btn.disabled = true;
+        btn.textContent = '轉動中...';
+
+        const timers = reels.map((el, idx) => {
+          let i = idx;
+          return setInterval(() => {
+            el.textContent = icons[i % icons.length];
+            i++;
+          }, 70);
+        });
+
+        [900, 1450, 2000].forEach((delay, idx) => {
+          setTimeout(() => {
+            clearInterval(timers[idx]);
+            reels[idx].textContent = targetIcon;
+            reels[idx].style.transform = 'scale(1.12)';
+            reels[idx].style.transition = 'transform .18s ease';
+            setTimeout(() => { reels[idx].style.transform = 'scale(1)'; }, 180);
+
+            if (idx === 2) {
+              ctx.fireConfetti(70);
+              ctx.commit(chosen, `拉霸機轉出 ${targetIcon}${targetIcon}${targetIcon}！`);
+            }
+          }, delay);
+        });
+      });
+    }
+  },
+
+  // 2. 🔨 敲敲幸運金蛋
+  {
+    id: 'golden-egg',
+    title: '🔨 敲敲幸運金蛋',
+    label: '敲金蛋',
+    preview() {
+      return `
+        <div class="lp-prev-box" style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;">
+          <span style="font-size:30px;">🥚</span>
+          <span style="font-size:34px;transform:translateY(-3px);">🥚</span>
+          <span style="font-size:30px;">🥚</span>
+        </div>
+      `;
+    },
+    render(host, ctx) {
+      const chosen = ctx.pickReward();
+      const others = Array.from({ length: 4 }, () => ctx.pickReward());
+      const allRewards = [chosen, ...others].sort(() => Math.random() - 0.5);
+      const chosenIdx = allRewards.indexOf(chosen);
+
+      host.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:13px;color:var(--mut);font-weight:700;margin-bottom:12px;">點擊一顆金蛋把它敲破！</div>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            ${allRewards.map((_, i) => `
+              <button class="ge-egg" data-idx="${i}" style="width:74px;height:90px;border-radius:50% 50% 45% 45%;border:2px solid #f59e0b;background:radial-gradient(circle at 35% 30%, #fef9c3, #facc15 55%, #d97706);box-shadow:0 8px 16px rgba(217,119,6,.22);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s;">
+                <span style="font-size:32px;pointer-events:none;">🥚</span>
+                <span style="font-size:11px;font-weight:900;color:#78350f;margin-top:2px;pointer-events:none;">#${i + 1}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      let done = false;
+      host.querySelectorAll('.ge-egg').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (done) return;
+          done = true;
+          const pickIdx = Number(btn.dataset.idx);
+          // 把選到的那顆換成真正的 chosen
+          const displayRewards = [...allRewards];
+          displayRewards[pickIdx] = chosen;
+          if (pickIdx !== chosenIdx) displayRewards[chosenIdx] = allRewards[pickIdx];
+
+          host.querySelectorAll('.ge-egg').forEach((el, idx) => {
+            const isPicked = idx === pickIdx;
+            const r = displayRewards[idx];
+            el.style.borderRadius = '16px';
+            el.style.background = isPicked ? '#fffbeb' : '#f8fafc';
+            el.style.borderColor = isPicked ? '#f59e0b' : '#cbd5e1';
+            el.style.opacity = isPicked ? '1' : '0.65';
+            el.style.transform = isPicked ? 'scale(1.12)' : 'scale(0.95)';
+            el.innerHTML = `
+              <span style="font-size:24px;">${isPicked ? '🐣' : '💥'}</span>
+              <span style="font-size:12px;font-weight:900;color:${isPicked ? '#b45309' : '#64748b'};margin-top:2px;">+${r.stars}⭐</span>
+            `;
+          });
+
+          ctx.fireConfetti(65);
+          ctx.commit(chosen, `敲破第 ${pickIdx + 1} 號金蛋`);
+        });
+      });
+    }
+  },
+
+  // 3. ⚡ 反應力抓流星
+  {
+    id: 'star-catcher',
+    title: '⚡ 反應力抓流星',
+    label: '抓流星',
+    preview() {
+      return `
+        <div class="lp-prev-box" style="padding:14px 16px;">
+          <div style="height:18px;border-radius:999px;background:#e2e8f0;position:relative;overflow:hidden;">
+            <div style="position:absolute;left:38%;width:24%;top:0;bottom:0;background:#fde047;"></div>
+            <div style="position:absolute;left:46%;top:-2px;font-size:15px;">⭐</div>
+          </div>
+        </div>
+      `;
+    },
+    render(host, ctx) {
+      const chosen = ctx.pickReward();
+      host.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:13px;color:var(--mut);font-weight:700;margin-bottom:12px;">瞄準中間金色區域，按下按鈕抓住流星！</div>
+          <div id="scTrack" style="width:100%;max-width:340px;height:36px;margin:0 auto;border-radius:999px;background:#f1f5f9;border:2px solid #cbd5e1;position:relative;overflow:hidden;">
+            <div style="position:absolute;left:38%;width:24%;top:0;bottom:0;background:rgba(250,204,21,.45);border-left:2px dashed #eab308;border-right:2px dashed #eab308;"></div>
+            <div id="scStar" style="position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:24px;user-select:none;">🌠</div>
+          </div>
+          <div style="margin-top:14px;">
+            <button id="scStopBtn" class="tbtn primary" style="padding:10px 26px;font-size:15px;border-radius:14px;">✋ 抓流星！</button>
+          </div>
+        </div>
+      `;
+
+      const star = host.querySelector('#scStar');
+      const btn = host.querySelector('#scStopBtn');
+      let pos = 5;
+      let dir = 1;
+      let stopped = false;
+
+      const timer = setInterval(() => {
+        if (stopped) return;
+        pos += dir * 3.2;
+        if (pos >= 95) { pos = 95; dir = -1; }
+        if (pos <= 5) { pos = 5; dir = 1; }
+        star.style.left = `${pos}%`;
+      }, 20);
+
+      btn.addEventListener('click', () => {
+        if (stopped) return;
+        stopped = true;
+        clearInterval(timer);
+        btn.disabled = true;
+
+        const bullseye = pos >= 38 && pos <= 62;
+        star.textContent = bullseye ? '🌟' : '⭐';
+        star.style.transform = 'translate(-50%,-50%) scale(1.35)';
+        star.style.transition = 'transform .2s';
+
+        ctx.fireConfetti(bullseye ? 85 : 50);
+        ctx.commit(chosen, bullseye ? '正中紅心抓住超級流星！' : '成功捕捉流星！');
+      });
+    }
+  },
+
+  // 4. 🧧 幸運紅包牆
+  {
+    id: 'red-envelope',
+    title: '🧧 幸運紅包牆',
+    label: '抽紅包',
+    preview() {
+      return `
+        <div class="lp-prev-box" style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;">
+          <div style="width:36px;height:48px;border-radius:8px;background:#ef4444;color:#fde047;display:grid;place-items:center;font-weight:900;font-size:16px;">福</div>
+          <div style="width:36px;height:48px;border-radius:8px;background:#dc2626;color:#fde047;display:grid;place-items:center;font-weight:900;font-size:16px;">吉</div>
+          <div style="width:36px;height:48px;border-radius:8px;background:#ef4444;color:#fde047;display:grid;place-items:center;font-weight:900;font-size:16px;">星</div>
+        </div>
+      `;
+    },
+    render(host, ctx) {
+      const chosen = ctx.pickReward();
+      const words = ['福', '吉', '星', '旺', '樂', '讚'];
+      const decoys = Array.from({ length: 5 }, () => ctx.pickReward());
+      const pool = [chosen, ...decoys].sort(() => Math.random() - 0.5);
+
+      host.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:13px;color:var(--mut);font-weight:700;margin-bottom:10px;">選一個最有緣分的紅包打開吧！</div>
+          <div style="display:grid;grid-template-columns:repeat(3, 82px);gap:10px;justify-content:center;">
+            ${words.map((w, i) => `
+              <button class="re-card" data-idx="${i}" style="height:96px;border-radius:12px;border:2px solid #f59e0b;background:linear-gradient(160deg,#ef4444,#b91c1c);color:#fef08a;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(185,28,28,.22);transition:transform .15s;">
+                <div style="width:36px;height:36px;border-radius:50%;background:#fde047;color:#b91c1c;display:grid;place-items:center;font-size:18px;font-weight:900;pointer-events:none;">${w}</div>
+                <span style="font-size:11px;margin-top:6px;opacity:.9;pointer-events:none;">點擊開啟</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      let opened = false;
+      host.querySelectorAll('.re-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (opened) return;
+          opened = true;
+          const idx = Number(btn.dataset.idx);
+          const origIdx = pool.indexOf(chosen);
+          const finalPool = [...pool];
+          finalPool[idx] = chosen;
+          if (idx !== origIdx) finalPool[origIdx] = pool[idx];
+
+          host.querySelectorAll('.re-card').forEach((el, i) => {
+            const isMe = i === idx;
+            const r = finalPool[i];
+            el.style.background = isMe ? '#fffbeb' : '#fff1f2';
+            el.style.color = isMe ? '#b45309' : '#9f1239';
+            el.style.opacity = isMe ? '1' : '0.6';
+            el.style.transform = isMe ? 'scale(1.08)' : 'scale(0.96)';
+            el.innerHTML = `
+              <span style="font-size:18px;font-weight:900;">+${r.stars}⭐</span>
+              <span style="font-size:11px;font-weight:700;margin-top:4px;padding:0 4px;">${ctx.esc(r.name)}</span>
+            `;
+          });
+
+          ctx.fireConfetti(65);
+          ctx.commit(chosen, `打開「${words[idx]}」字紅包`);
+        });
+      });
+    }
+  },
+
+  // 5. 🎯 射飛鏢氣球
+  {
+    id: 'dart-balloon',
+    title: '🎯 射飛鏢氣球',
+    label: '射氣球',
+    preview() {
+      return `
+        <div class="lp-prev-box" style="display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;">
+          <span style="font-size:28px;">🎈</span>
+          <span style="font-size:24px;">🎯</span>
+          <span style="font-size:28px;">🎈</span>
+        </div>
+      `;
+    },
+    render(host, ctx) {
+      const chosen = ctx.pickReward();
+      const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+
+      host.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:13px;color:var(--mut);font-weight:700;margin-bottom:10px;">點擊任一顆氣球射出飛鏢！</div>
+          <div style="display:grid;grid-template-columns:repeat(3, 86px);gap:12px;justify-content:center;">
+            ${colors.map((c, i) => `
+              <button class="db-ball" data-idx="${i}" style="height:88px;border-radius:16px;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s;">
+                <div style="width:46px;height:54px;border-radius:50% 50% 48% 48%;background:${c};box-shadow:inset -6px -6px 12px rgba(0,0,0,.15);display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;pointer-events:none;">${i + 1}</div>
+                <div style="width:2px;height:12px;background:#94a3b8;pointer-events:none;"></div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      let popped = false;
+      host.querySelectorAll('.db-ball').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (popped) return;
+          popped = true;
+          const idx = Number(btn.dataset.idx);
+          btn.style.transform = 'scale(1.15)';
+          btn.style.borderColor = '#f59e0b';
+          btn.style.background = '#fffbeb';
+          btn.innerHTML = `
+            <span style="font-size:28px;">💥</span>
+            <span style="font-size:12px;font-weight:900;color:#b45309;">+${chosen.stars}⭐</span>
+          `;
+
+          ctx.fireConfetti(70);
+          ctx.commit(chosen, `飛鏢射破第 ${idx + 1} 號氣球！`);
+        });
+      });
+    }
+  }
