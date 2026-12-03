@@ -1149,4 +1149,135 @@ window.LOTTO_PLUGINS.push({
     container.innerHTML = `
       <div style="width:100%;max-width:340px;height:40px;margin:14px auto;border-radius:999px;background:#14456A;border:3px solid #3E3A39;box-shadow:3px 3px 0 #3E3A39;position:relative;overflow:hidden;">
         <div style="position:absolute;left:36%;width:28%;top:0;bottom:0;background:rgba(246,210,122,.45);border-left:2.5px dashed #F6D27A;border-right:2.5px dashed #F6D27A;"></div>
-        <div id="scStar" style="position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);font-size:24
+        <div id="scStar" style="position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);font-size:24px;user-select:none;">🌠</div>
+      </div>
+      <button type="button" class="btn green sm" id="scStopBtn">✋ 抓流星！</button>
+    `;
+
+    const star = container.querySelector('#scStar');
+    const btn = container.querySelector('#scStopBtn');
+    let pos = 8, dir = 1, stopped = false;
+
+    const timer = setInterval(() => {
+      if (stopped || !star.isConnected) { if (!star.isConnected) clearInterval(timer); return; }
+      pos += dir * 3.2;
+      if (pos >= 92) { pos = 92; dir = -1; }
+      if (pos <= 8) { pos = 8; dir = 1; }
+      star.style.left = `${pos}%`;
+    }, 20);
+
+    btn.onclick = async function() {
+      if (busy) return;
+      busy = true;
+      stopped = true;
+      clearInterval(timer);
+      btn.disabled = true;
+
+      const bullseye = pos >= 36 && pos <= 64;
+      star.textContent = bullseye ? '🌟' : '⭐';
+      star.style.transform = 'translate(-50%,-50%) scale(1.3)';
+      document.getElementById('lottoMsg').textContent = bullseye ? '太神啦！正中紅心抓住超級流星！' : '成功捕捉到流星！';
+
+      try {
+        await claimPointsFn();
+      } catch (e) {
+        document.getElementById('lottoMsg').textContent = e.message || '發生錯誤';
+        btn.disabled = false;
+        busy = false;
+      }
+    };
+  }
+});
+
+/* 4. 🧧 幸運紅包牆 */
+window.LOTTO_PLUGINS.push({
+  title: '🧧 幸運紅包牆',
+  hint: '選一個最有緣分的喜氣紅包打開吧！',
+  render: function(container, claimPointsFn) {
+    let busy = false;
+    const words = ['福', '吉', '星', '旺', '樂', '讚'];
+    container.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,86px);gap:10px;justify-content:center;margin:10px auto 14px;">
+        ${words.map((w, i) => `
+          <button type="button" class="re-card" data-idx="${i}" style="height:92px;border-radius:14px;border:3px solid #3E3A39;background:#D9453D;color:#F6D27A;box-shadow:3px 3px 0 #3E3A39;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s;">
+            <div style="width:36px;height:36px;border-radius:50%;background:#F6D27A;border:2px solid #3E3A39;color:#D9453D;display:grid;place-items:center;font-size:18px;font-weight:700;pointer-events:none;">${w}</div>
+            <span style="font-size:12px;margin-top:5px;color:#FFFDF5;pointer-events:none;">點擊開啟</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    container.firstElementChild.addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('.re-card');
+      if (!btn || busy) return;
+      busy = true;
+      const all = [...container.querySelectorAll('.re-card')];
+      all.forEach(b => b.disabled = true);
+      document.getElementById('lottoMsg').textContent = '拆開紅包中…';
+
+      try {
+        const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 450))]);
+        if (res && (res.ok || res.already)) {
+          const others = [1, 2, 3, 1, 2].filter(n => n !== res.points);
+          let oi = 0;
+          all.forEach(el => {
+            const isMe = el === btn;
+            el.style.background = isMe ? '#FFF3C4' : '#FDEBE6';
+            el.style.color = isMe ? '#D9453D' : '#3E3A39';
+            el.style.opacity = isMe ? '1' : '0.55';
+            if (isMe) el.style.transform = 'scale(1.08)';
+            el.innerHTML = `<span style="font-size:20px;font-weight:700;">+${isMe ? res.points : (others[oi++] || 1)}分</span>`;
+          });
+        }
+      } catch (e) {
+        document.getElementById('lottoMsg').textContent = e.message || '發生錯誤';
+        all.forEach(b => b.disabled = false);
+        busy = false;
+      }
+    });
+  }
+});
+
+/* 5. 🎯 射飛鏢氣球 */
+window.LOTTO_PLUGINS.push({
+  title: '🎯 射飛鏢氣球',
+  hint: '點擊任一顆彩色氣球射出飛鏢！',
+  render: function(container, claimPointsFn) {
+    let busy = false;
+    const colors = ['#F2A497', '#A8D3E6', '#B9DAA5', '#F6D27A', '#D7C4F2', '#F7B7D2'];
+    container.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,86px);gap:10px;justify-content:center;margin:10px auto 14px;">
+        ${colors.map((c, i) => `
+          <button type="button" class="db-ball" style="height:86px;border-radius:16px;border:3px solid #3E3A39;background:#FFFEFA;box-shadow:3px 3px 0 #3E3A39;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s;">
+            <div style="width:42px;height:48px;border-radius:50% 50% 48% 48%;background:${c};border:2.5px solid #3E3A39;display:grid;place-items:center;font-weight:700;font-size:15px;pointer-events:none;">${i + 1}</div>
+            <div style="width:2.5px;height:10px;background:#3E3A39;pointer-events:none;"></div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    container.firstElementChild.addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('.db-ball');
+      if (!btn || busy) return;
+      busy = true;
+      const all = [...container.querySelectorAll('.db-ball')];
+      all.forEach(b => b.disabled = true);
+      document.getElementById('lottoMsg').textContent = '咻——飛鏢射中氣球！';
+
+      try {
+        const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 400))]);
+        if (res && (res.ok || res.already)) {
+          btn.style.transform = 'scale(1.12)';
+          btn.style.background = '#FFF3C4';
+          btn.style.borderColor = '#D9453D';
+          btn.innerHTML = `<span style="font-size:26px;">💥</span><span style="font-size:16px;font-weight:700;color:#D9453D;">+${res.points}分</span>`;
+          all.forEach(el => { if (el !== btn) el.style.opacity = '0.5'; });
+        }
+      } catch (e) {
+        document.getElementById('lottoMsg').textContent = e.message || '發生錯誤';
+        all.forEach(b => b.disabled = false);
+        busy = false;
+      }
+    });
+  }
+});
