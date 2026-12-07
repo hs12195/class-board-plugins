@@ -1129,28 +1129,34 @@
         star.style.left = `${pos}%`;
       }, 20);
 
-      btn.onclick = async function () {
+btn.onclick = async function () {
         if (busy) return;
         busy = true;
         stopped = true;
         clearInterval(timer);
         btn.disabled = true;
-        const inZone = pos >= 36 && pos <= 64;
+        const dist = Math.abs(pos - 50); // 計算距離正中心(50%)的偏差值
+        const inZone = dist <= 14;
         try {
           const res = await claimPointsFn();
           const pts = (res && res.points) || 1;
           if (pts >= 3 && !inZone) {
             star.style.left = '50%';
             star.textContent = '🌟';
-            setMsg('差一點點，但幸運磁力把超級流星吸進金區啦！');
+            setMsg(`差一點點，但幸運磁力吸進金區啦！獲得 +${pts} 分！`);
           } else if (inZone) {
             star.textContent = '🌟';
-            setMsg('太神啦！正中紅心抓住流星！');
+            setMsg(`太神啦！正中紅心抓住流星，獲得 +${pts} 分！`);
+          } else if (dist <= 26) {
+            star.textContent = '⭐';
+            setMsg(`稍微偏了一點，還是順利抓到 +${pts} 分！`);
           } else {
             star.textContent = '⭐';
-            setMsg('雖然稍微偏了一點，還是順利抓到流星！');
+            setMsg(`在最邊緣驚險撈到流星！獲得 +${pts} 分！`);
           }
           star.style.transform = 'translate(-50%,-50%) scale(1.3)';
+          // 在按鈕上方補上明顯的分數徽章
+          btn.insertAdjacentHTML('beforebegin', `<div style="margin-bottom:10px"><span class="lp-badge-pts">⭐ 獲得 +${pts} 分</span></div>`);
         } catch (e) {
           setMsg(e.message || '發生錯誤');
           btn.disabled = false;
