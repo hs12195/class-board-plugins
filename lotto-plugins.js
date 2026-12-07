@@ -1,7 +1,7 @@
 /**
  * =====================================================================
  * 教室聯絡簿 - 互動抽獎外掛系統 (lotto-plugins.js)
- * 風格：手繪插畫粗框線風，共 30 款互動抽籤小遊戲
+ * 風格：手繪插畫粗框線風，共 30 款互動抽籤小遊戲（全系列統一大字結果顯示）
  * =====================================================================
  */
 (function () {
@@ -32,9 +32,17 @@
         overflow:hidden; user-select:none;
       }
       .lp-badge-pts {
-        padding:4px 14px; background:#FFF3C4; border:3px solid #3E3A39;
+        display:inline-block; padding:4px 16px; background:#FFF3C4; border:3px solid #3E3A39;
         border-radius:999px; font-size:22px; font-weight:700; color:#D9453D;
         box-shadow:3px 3px 0 #3E3A39; animation:lpPop .35s ease-out;
+      }
+
+      /* 全遊戲統一：醒目大字結果橫幅 */
+      .lp-final-banner {
+        margin:10px auto 6px; padding:8px 22px; display:inline-flex; align-items:center; gap:8px;
+        background:#FFF3C4; border:3.5px solid #D9453D; border-radius:999px;
+        box-shadow:4px 4px 0 #3E3A39; font-size:26px; font-weight:800; color:#D9453D;
+        animation:lpPop .38s cubic-bezier(.3,1.5,.5,1);
       }
 
       /* 1. 戳戳樂 */
@@ -92,7 +100,7 @@
       .milk-bottle.fall-l{transform:translate(-18px,10px) rotate(-75deg);opacity:.45;background:#F6D27A}
       .milk-bottle.fall-r{transform:translate(18px,10px) rotate(75deg);opacity:.45;background:#F6D27A}
 
-      /* 7. 保齡球（合理化球路與瓶數對應） */
+      /* 7. 保齡球 */
       .bowl-lane{height:185px;background:#FFF3D1;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
       .bowl-pins{display:flex;gap:12px;margin-top:6px}
       .bpin{width:28px;height:48px;background:#FFF;border:2.5px solid #3E3A39;border-radius:12px 12px 8px 8px;position:relative;transition:transform .4s ease-out,opacity .4s}
@@ -127,7 +135,7 @@
       .big-balloon{width:54px;height:64px;background:#F2A497;border:3px solid #3E3A39;border-radius:50% 50% 48% 48% / 55% 55% 45% 45%;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:inset -6px -6px 0 rgba(62,58,57,.12);transition:transform .2s cubic-bezier(.3,1.6,.5,1);margin-bottom:18px}
       .big-balloon.boom{background:#FFF3C4;border-style:dashed;border-color:#D9453D;color:#D9453D;font-size:24px;transform:scale(1.45)!important;animation:lpPop .35s}
 
-      /* 12. 籃子接星星（合理化原地接住與落下軌跡） */
+      /* 12. 籃子接星星 */
       .catch-stage{height:185px;background:#14456A}
       .fall-star{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:34px;transition:top .5s ease-in,left .5s ease-in,transform .5s}
       .catch-basket{position:absolute;bottom:14px;left:14%;width:82px;height:42px;background:#F6D27A;border:3px solid #3E3A39;border-radius:8px 8px 22px 22px;display:grid;place-items:center;font-weight:700;font-size:16px;animation:lpSwayX 2.1s ease-in-out infinite}
@@ -172,7 +180,6 @@
       .lp-claw-cable{width:6px;height:24px;background:#3E3A39;transition:height .5s ease-in-out}
       .lp-claw-prize{margin-top:-4px;width:44px;height:44px;border-radius:50%;border:3px solid #3E3A39;background:#F6D27A;box-shadow:2px 2px 0 #3E3A39;display:grid;place-items:center;font-size:18px;font-weight:700;color:#D9453D;animation:lpPop .35s ease-out}
 
-      /* 新增 8 款遊戲專屬樣式 */
       /* 23. 投籃機 */
       .hoop-stage{height:195px;background:#FFF7E6}
       .hoop-rig{position:absolute;top:16px;left:14%;width:68px;display:flex;flex-direction:column;align-items:center;animation:lpSwayX 2.1s ease-in-out infinite}
@@ -235,6 +242,15 @@
     if (el) el.textContent = txt;
   };
 
+  // 全遊戲統一：在遊戲容器最下方顯示超大字結果橫幅，確保全班一眼看清得分
+  const showScoreBanner = (container, pts, label = '恭喜獲得') => {
+    if (!container || container.querySelector('.lp-final-banner')) return;
+    container.insertAdjacentHTML(
+      'beforeend',
+      `<div style="text-align:center"><div class="lp-final-banner">🎉 ${label} +${pts} 分！</div></div>`
+    );
+  };
+
   /* ===================================================================
    * 1. 🧧 懷舊童玩戳戳樂
    * =================================================================== */
@@ -259,6 +275,8 @@
           if (res && (res.ok || res.already)) {
             btn.textContent = `+${res.points}分`;
             allCells.forEach(c => { if (c !== btn) c.classList.add('dim'); });
+            setMsg(`戳中幸運格！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -309,6 +327,8 @@
                 lbl.textContent = `+${p} 分`;
               }
             });
+            setMsg(`恐龍寶寶破殼而出！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           btn.classList.remove('hatching');
@@ -355,6 +375,8 @@
           container.querySelector('#gGlobe').classList.remove('shake');
           if (res && (res.ok || res.already)) {
             container.querySelector('#gExit').innerHTML = `<div class="gacha-cap">+${res.points}</div>`;
+            setMsg(`掉出幸運扭蛋！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -366,17 +388,13 @@
   });
 
   /* ===================================================================
-   * 4. 🪜 幸運爬格子（修正 SVG 路徑與橫線完全吻合）
+   * 4. 🪜 幸運爬格子
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🪜 幸運爬格子',
     hint: '選擇一條起點路線，順著橫線爬向終點寶箱！',
     render(container, claimPointsFn) {
       let busy = false;
-      // 橫線位置：左中 y=35、中右 y=55、左中 y=75
-      // A(45)->右(155)->右(265)->終點2
-      // B(155)->左(45)->右(155)->終點1
-      // C(265)->直下55->左(155)->左(45)->終點0
       const route = {
         map: [2, 1, 0],
         paths: [
@@ -428,6 +446,8 @@
               if (i === endIdx) { el.classList.add('win'); el.textContent = `+${res.points} 分`; }
               else { el.textContent = `+${others[oi++]} 分`; }
             });
+            setMsg(`順利抵達終點！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -475,6 +495,8 @@
             chest.style.background = '#FFF3C4';
             chest.style.color = '#D9453D';
             chest.textContent = `🎉 +${res.points} 分`;
+            setMsg(`成功打開底層寶箱！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -486,7 +508,7 @@
   });
 
   /* ===================================================================
-   * 6. 🍼 夜市丟沙包砸瓶子（倒幾瓶即得幾分）
+   * 6. 🍼 夜市丟沙包砸瓶子
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🍼 夜市丟沙包砸瓶子',
@@ -517,6 +539,8 @@
               b.classList.add(i % 2 === 0 ? 'fall-l' : 'fall-r');
               b.textContent = '💥';
             }
+            setMsg(`砸倒了 ${knockCount} 瓶牛奶罐！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -528,7 +552,7 @@
   });
 
   /* ===================================================================
-   * 7. 🎳 幸運保齡球（合理化：+3正中全倒5瓶 / +2微偏倒3瓶 / +1擦邊倒2瓶）
+   * 7. 🎳 幸運保齡球
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🎳 幸運保齡球',
@@ -557,16 +581,15 @@
         try {
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 200))]);
           const pts = (res && res.points) || 1;
-          // 決定球路偏移與撞倒的球瓶索引
-          let offsetX = 0, knockedIdx = [0, 1, 2, 3, 4], statusTxt = 'STRIKE！正中紅心全倒！';
+          let offsetX = 0, knockedIdx = [0, 1, 2, 3, 4], statusTxt = `STRIKE！正中紅心全倒，獲得 +${pts} 分！`;
           if (pts === 2) {
             offsetX = 24;
             knockedIdx = [2, 3, 4];
-            statusTxt = '球路微偏右，撞倒 3 支球瓶！';
+            statusTxt = `球路微偏右，撞倒 3 支球瓶，獲得 +${pts} 分！`;
           } else if (pts === 1) {
             offsetX = -48;
             knockedIdx = [0, 1];
-            statusTxt = '球路偏左擦邊，撞倒外側 2 支球瓶！';
+            statusTxt = `球路偏左擦邊，撞倒 2 支球瓶，獲得 +${pts} 分！`;
           }
           ball.style.transform = `translate(${offsetX}px, -108px) scale(.75)`;
           await new Promise(r => setTimeout(r, 450));
@@ -574,6 +597,7 @@
             container.querySelector('#bp' + i).classList.add(i <= 2 ? 'knock-l' : 'knock-r');
           });
           setMsg(statusTxt);
+          showScoreBanner(container, pts);
         } catch (e) {
           setMsg(e.message || '發生錯誤');
           this.disabled = false;
@@ -609,7 +633,11 @@
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 700))]);
           clearInterval(iv);
           cube.classList.remove('rolling');
-          if (res && (res.ok || res.already)) cube.textContent = `+${res.points}`;
+          if (res && (res.ok || res.already)) {
+            cube.textContent = `+${res.points}`;
+            setMsg(`擲出了幸運點數 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
+          }
         } catch (e) {
           clearInterval(iv);
           cube.classList.remove('rolling');
@@ -622,7 +650,7 @@
   });
 
   /* ===================================================================
-   * 9. 🐎 草原趣味賽馬（合理化：衝線名次與分數一致）
+   * 9. 🐎 草原趣味賽馬
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🐎 草原趣味賽馬',
@@ -651,7 +679,6 @@
         try {
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 150))]);
           const pts = (res && res.points) || 1;
-          // +3 第一名衝線(280px)、+2 第二名(245px)、+1 第三名(210px)
           const myDist = pts >= 3 ? 280 : (pts === 2 ? 245 : 210);
           const otherDists = pts >= 3 ? [235, 210] : (pts === 2 ? [280, 210] : [280, 250]);
           let oi = 0;
@@ -659,7 +686,11 @@
             container.querySelector('#hr' + i).style.left = (i === pick ? myDist : otherDists[oi++]) + 'px';
           });
           await new Promise(r => setTimeout(r, 1050));
-          if (res && (res.ok || res.already)) btn.textContent = `🏆 +${res.points}分`;
+          if (res && (res.ok || res.already)) {
+            btn.textContent = `🏆 +${res.points}分`;
+            setMsg(`比賽結束！你的小馬贏得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
+          }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
           busy = false;
@@ -699,6 +730,8 @@
             const flag = container.querySelector('#carFlag');
             flag.textContent = `🏁 衝線獲得 +${res.points} 分！`;
             flag.style.display = 'block';
+            setMsg(`極速衝線！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -739,7 +772,11 @@
         setMsg('砰一聲炸開啦，看看裡面藏了幾分…');
         try {
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 450))]);
-          if (res && (res.ok || res.already)) balloon.textContent = `+${res.points} 分`;
+          if (res && (res.ok || res.already)) {
+            balloon.textContent = `+${res.points} 分`;
+            setMsg(`氣球炸出大驚喜！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
+          }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
           pumpBtn.disabled = false;
@@ -750,7 +787,7 @@
   });
 
   /* ===================================================================
-   * 12. 🧺 幸運籃子接星星（合理化：籃子原地停下，星星飛往籃子位置）
+   * 12. 🧺 幸運籃子接星星
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🧺 幸運籃子接星星',
@@ -772,7 +809,6 @@
         const star = container.querySelector('#fallStar');
         const basket = container.querySelector('#catchBasket');
 
-        // 鎖定籃子當下的實際 X 座標，不再瞬移回中間
         const stageRect = stage.getBoundingClientRect();
         const basketRect = basket.getBoundingClientRect();
         const currentLeft = basketRect.left - stageRect.left;
@@ -785,7 +821,6 @@
         try {
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 150))]);
           const pts = (res && res.points) || 1;
-          // 依分數決定星星落點：+3正中籃心、+2偏右擦邊進、+1撞到籃緣彈進
           const offset = pts >= 3 ? 0 : (pts === 2 ? 14 : -22);
           star.style.left = `${basketCenter + offset}px`;
           star.style.top = '112px';
@@ -795,6 +830,8 @@
           if (res && (res.ok || res.already)) {
             star.style.display = 'none';
             basket.textContent = `⭐+${res.points}分`;
+            setMsg(`成功接住大星星！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -837,6 +874,8 @@
             cake.style.background = '#F6D27A';
             cake.style.color = '#D9453D';
             cake.textContent = `🎉 獲得 +${res.points} 分`;
+            setMsg(`願望實現！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -873,6 +912,8 @@
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 850))]);
           if (res && (res.ok || res.already)) {
             container.querySelector('#wishSky').insertAdjacentHTML('beforeend', `<div class="lp-badge-pts">✨ 願望實現 +${res.points} 分</div>`);
+            setMsg(`流星聽見你的願望了！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -911,6 +952,8 @@
               if (idx === picked) b.innerHTML = `<span style="font-size:38px">✨</span><span style="font-size:26px;font-weight:700;color:#D9453D">+${res.points} 分</span>`;
               else { b.classList.add('dim'); b.innerHTML = `<span style="font-size:34px">📦</span><span style="font-size:16px;font-weight:700">+${others[oi++]} 分</span>`; }
             });
+            setMsg(`寶箱開啟！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           allBtns.forEach(b => b.disabled = false);
@@ -959,6 +1002,8 @@
               if (idx === picked) h.insertAdjacentHTML('beforeend', `<span class="lp-mole-pts">🔨 +${res.points}分</span>`);
               else { h.classList.add('dim'); h.insertAdjacentHTML('beforeend', `<span class="lp-mole-pts" style="background:#FFF">+${others[oi++]}分</span>`); }
             });
+            setMsg(`正中地鼠！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           holes.forEach(h => h.disabled = false);
@@ -1000,7 +1045,11 @@
           const [res] = await Promise.all([triggerDraw(), new Promise(r => setTimeout(r, 550))]);
           cable.style.height = '24px';
           await new Promise(r => setTimeout(r, 480));
-          if (res && (res.ok || res.already)) rig.insertAdjacentHTML('beforeend', `<div class="lp-claw-prize">+${res.points}</div>`);
+          if (res && (res.ok || res.already)) {
+            rig.insertAdjacentHTML('beforeend', `<div class="lp-claw-prize">+${res.points}</div>`);
+            setMsg(`成功夾起幸運扭蛋！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
+          }
         } catch (e) {
           cable.style.height = '24px';
           rig.classList.remove('paused');
@@ -1047,6 +1096,8 @@
                 reels[1].textContent = `+${res.points}分`;
                 reels[1].style.fontSize = '22px';
                 reels[1].style.color = '#D9453D';
+                setMsg(`三連線大獎！獲得 +${res.points} 分！`);
+                showScoreBanner(container, res.points);
               }
             }, delay);
           });
@@ -1093,6 +1144,8 @@
               if (isMe) el.style.transform = 'scale(1.1)';
               el.innerHTML = `<span style="font-size:24px">${isMe ? '🐣' : '💥'}</span><span style="font-size:15px;font-weight:700;color:${isMe ? '#D9453D' : '#3E3A39'};margin-top:2px">+${isMe ? res.points : others[oi++]}分</span>`;
             });
+            setMsg(`敲開金蛋！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1104,7 +1157,7 @@
   });
 
   /* ===================================================================
-   * 20. ⚡ 反應力抓流星（合理化：高分時若按偏觸發「磁力吸進金區」彩蛋）
+   * 20. ⚡ 反應力抓流星
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '⚡ 反應力抓流星',
@@ -1129,13 +1182,13 @@
         star.style.left = `${pos}%`;
       }, 20);
 
-btn.onclick = async function () {
+      btn.onclick = async function () {
         if (busy) return;
         busy = true;
         stopped = true;
         clearInterval(timer);
         btn.disabled = true;
-        const dist = Math.abs(pos - 50); // 計算距離正中心(50%)的偏差值
+        const dist = Math.abs(pos - 50);
         const inZone = dist <= 14;
         try {
           const res = await claimPointsFn();
@@ -1155,8 +1208,7 @@ btn.onclick = async function () {
             setMsg(`在最邊緣驚險撈到流星！獲得 +${pts} 分！`);
           }
           star.style.transform = 'translate(-50%,-50%) scale(1.3)';
-          // 在按鈕上方補上明顯的分數徽章
-          btn.insertAdjacentHTML('beforebegin', `<div style="margin-bottom:10px"><span class="lp-badge-pts">⭐ 獲得 +${pts} 分</span></div>`);
+          showScoreBanner(container, pts);
         } catch (e) {
           setMsg(e.message || '發生錯誤');
           btn.disabled = false;
@@ -1200,6 +1252,8 @@ btn.onclick = async function () {
               if (isMe) el.style.transform = 'scale(1.08)';
               el.innerHTML = `<span style="font-size:20px;font-weight:700">+${isMe ? res.points : (others[oi++] || 1)}分</span>`;
             });
+            setMsg(`喜氣紅包打開啦！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1239,6 +1293,8 @@ btn.onclick = async function () {
             btn.style.borderColor = '#D9453D';
             btn.innerHTML = `<span style="font-size:26px">💥</span><span style="font-size:16px;font-weight:700;color:#D9453D">+${res.points}分</span>`;
             all.forEach(el => { if (el !== btn) el.style.opacity = '0.5'; });
+            setMsg(`正中氣球！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1250,7 +1306,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 1 / 8】🏀 街頭投籃機（合理化進球弧線與空心/打板表現）
+   * 23. 🏀 街頭投籃機
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🏀 街頭投籃機',
@@ -1289,27 +1345,18 @@ btn.onclick = async function () {
           const [res] = await Promise.all([claimPointsFn(), new Promise(r => setTimeout(r, 150))]);
           const pts = (res && res.points) || 1;
 
-          // 先飛向籃框上方
           ball.style.left = `${hoopCenterX}px`;
           ball.style.bottom = '136px';
           ball.style.transform = 'translateX(-50%) scale(.72)';
           await new Promise(r => setTimeout(r, 420));
 
-          if (pts >= 3) {
-            setMsg('唰！完美空心刷網入袋！');
-          } else if (pts === 2) {
-            ball.style.left = `${hoopCenterX + 12}px`;
-            setMsg('咚！擦板反彈進球！');
-          } else {
-            ball.style.left = `${hoopCenterX - 14}px`;
-            setMsg('框框轉了一圈，幸運掉進籃網！');
-          }
-          // 穿過籃網落下
+          if (pts >= 3) setMsg(`唰！完美空心刷網入袋，獲得 +${pts} 分！`);
+          else if (pts === 2) { ball.style.left = `${hoopCenterX + 12}px`; setMsg(`咚！擦板反彈進球，獲得 +${pts} 分！`); }
+          else { ball.style.left = `${hoopCenterX - 14}px`; setMsg(`框框轉了一圈幸運掉進籃網，獲得 +${pts} 分！`); }
+
           ball.style.bottom = '72px';
           await new Promise(r => setTimeout(r, 320));
-          if (res && (res.ok || res.already)) {
-            stage.insertAdjacentHTML('beforeend', `<div class="lp-badge-pts" style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%)">🏀 進球 +${res.points} 分</div>`);
-          }
+          if (res && (res.ok || res.already)) showScoreBanner(container, pts);
         } catch (e) {
           setMsg(e.message || '發生錯誤');
           this.disabled = false;
@@ -1320,7 +1367,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 2 / 8】🎣 池塘釣大魚
+   * 24. 🎣 池塘釣大魚
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🎣 池塘釣大魚',
@@ -1349,10 +1396,9 @@ btn.onclick = async function () {
           if (res && (res.ok || res.already)) {
             bob.style.display = 'none';
             const icon = res.points >= 3 ? '🐋' : (res.points === 2 ? '🐟' : '🦐');
-            container.querySelector('#fishPond').insertAdjacentHTML('beforeend', `
-              <div class="fish-catch">${icon}</div>
-              <div class="lp-badge-pts" style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%)">釣到寶物 +${res.points} 分</div>
-            `);
+            container.querySelector('#fishPond').insertAdjacentHTML('beforeend', `<div class="fish-catch">${icon}</div>`);
+            setMsg(`釣到大寶物啦！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1364,7 +1410,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 3 / 8】🎯 旋轉射箭靶
+   * 25. 🎯 旋轉射箭靶
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🎯 旋轉射箭靶',
@@ -1389,7 +1435,8 @@ btn.onclick = async function () {
           if (res && (res.ok || res.already)) {
             const offset = res.points >= 3 ? 0 : (res.points === 2 ? 22 : 40);
             target.insertAdjacentHTML('beforeend', `<div class="arch-arrow" style="top:${42 - offset}px;left:${48 + offset}px">🎯</div>`);
-            container.querySelector('#archStage').insertAdjacentHTML('beforeend', `<div class="lp-badge-pts" style="position:absolute;bottom:10px">命中 +${res.points} 分</div>`);
+            setMsg(`箭矢命中標靶！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1401,7 +1448,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 4 / 8】🔨 遊樂園大力士槌
+   * 26. 🔨 遊樂園大力士槌
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🔨 遊樂園大力士槌',
@@ -1432,7 +1479,8 @@ btn.onclick = async function () {
           await new Promise(r => setTimeout(r, 550));
           if (pts >= 3) container.querySelector('#towerBell').style.animation = 'lpShake .4s infinite';
           if (res && (res.ok || res.already)) {
-            container.querySelector('#hamStage').insertAdjacentHTML('beforeend', `<div class="lp-badge-pts" style="position:absolute;top:14px;left:16px">+${res.points} 分</div>`);
+            setMsg(`敲出驚人力量！獲得 +${pts} 分！`);
+            showScoreBanner(container, pts);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1444,7 +1492,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 5 / 8】🐸 荷葉青蛙跳跳樂
+   * 27. 🐸 荷葉青蛙跳跳樂
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🐸 荷葉青蛙跳跳樂',
@@ -1478,7 +1526,9 @@ btn.onclick = async function () {
         try {
           const res = await apiPromise;
           if (res && (res.ok || res.already)) {
-            container.querySelector('#frogGoal').innerHTML = `<span class="lp-badge-pts" style="font-size:17px">+${res.points}分</span>`;
+            container.querySelector('#frogGoal').textContent = '✨';
+            setMsg(`小青蛙順利抵達寶藏！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1490,7 +1540,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 6 / 8】🃏 幸運塔羅翻翻牌
+   * 28. 🃏 幸運塔羅翻翻牌
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🃏 幸運塔羅翻翻牌',
@@ -1521,6 +1571,8 @@ btn.onclick = async function () {
                 c.innerHTML = `<span style="font-size:24px">✨</span><span style="font-size:16px;font-weight:700">+${others[oi++]} 分</span>`;
               }
             });
+            setMsg(`翻出幸運牌面！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1532,7 +1584,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 7 / 8】🛸 外星飛碟抓牛牧場
+   * 29. 🛸 外星飛碟抓牛牧場
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '🛸 外星飛碟抓牛牧場',
@@ -1575,7 +1627,8 @@ btn.onclick = async function () {
           beam.style.height = '0';
           cow.style.display = 'none';
           if (res && (res.ok || res.already)) {
-            stage.insertAdjacentHTML('beforeend', `<div class="lp-badge-pts" style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%)">🛸 捕獲 +${res.points} 分</div>`);
+            setMsg(`外星捕獲成功！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
@@ -1587,7 +1640,7 @@ btn.onclick = async function () {
   });
 
   /* ===================================================================
-   * 【新增 8 / 8】⚗️ 魔法藥水調配師
+   * 30. ⚗️ 魔法藥水調配師
    * =================================================================== */
   window.LOTTO_PLUGINS.push({
     title: '⚗️ 魔法藥水調配師',
@@ -1627,6 +1680,8 @@ btn.onclick = async function () {
             caul.style.background = '#D9453D';
             caul.style.color = '#FFF3C4';
             caul.textContent = `🧪 +${res.points}分`;
+            setMsg(`魔法藥水煉製成功！獲得 +${res.points} 分！`);
+            showScoreBanner(container, res.points);
           }
         } catch (e) {
           setMsg(e.message || '發生錯誤');
