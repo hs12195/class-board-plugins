@@ -1,7 +1,7 @@
 /**
  * =====================================================================
- * 教室聯絡簿 - 互動抽獎外掛系統 (lotto-plugins.js) 精選 35 款加強版
- * 風格：手繪插畫粗框線風｜去重優化＋合理化邏輯＋5款全新互動玩法
+ * 教室聯絡簿 - 互動抽獎外掛系統 (lotto-plugins.js) 終極 40 款加強版
+ * 特色：保留全部特色玩法 + 強化「連點/蓄力/親手選/拆驚喜」高互動手感
  * =====================================================================
  */
 (function () {
@@ -16,7 +16,8 @@
     st.id = 'lotto-unified-plugins-style';
     st.textContent = `
       @keyframes lpPop { 0%{transform:scale(.5);opacity:0} 70%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
-      @keyframes lpShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
+      @keyframes lpShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-10deg)} 75%{transform:rotate(10deg)} }
+      @keyframes lpWobble { 0%,100%{transform:rotate(0) scale(1.04)} 25%{transform:rotate(-12deg) scale(1.1)} 50%{transform:rotate(12deg) scale(1.1)} 75%{transform:rotate(-8deg) scale(1.06)} }
       @keyframes lpCapsuleDrop { 0%{transform:translateY(-28px) scale(.4);opacity:0} 60%{transform:translateY(5px) scale(1.15);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1} }
       @keyframes lpDiceRoll { 0%{transform:rotate(0) scale(1)} 25%{transform:rotate(90deg) scale(1.18)} 50%{transform:rotate(180deg) scale(.92)} 75%{transform:rotate(270deg) scale(1.18)} 100%{transform:rotate(360deg) scale(1)} }
       @keyframes lpSwayX { 0%,100%{left:14%} 50%{left:72%} }
@@ -25,7 +26,11 @@
 
       .lp-stage { position:relative; max-width:360px; margin:8px auto 12px; padding:12px; border:3px solid #3E3A39; border-radius:18px; box-shadow:4px 4px 0 #3E3A39; overflow:hidden; user-select:none; }
       .lp-final-banner { margin:10px auto 6px; padding:8px 22px; display:inline-flex; align-items:center; gap:8px; background:#FFF3C4; border:3.5px solid #D9453D; border-radius:999px; box-shadow:4px 4px 0 #3E3A39; font-size:26px; font-weight:800; color:#D9453D; animation:lpPop .38s cubic-bezier(.3,1.5,.5,1); }
-      
+      .lp-tap-big { font-size:62px; line-height:1.1; cursor:pointer; display:inline-block; transition:transform .12s cubic-bezier(.3,1.6,.5,1); user-select:none; }
+      .lp-tap-big:active { transform:scale(.88); }
+      .lp-prog-bar { width:80%; height:16px; margin:10px auto 0; border:2.5px solid #3E3A39; border-radius:999px; background:#FFF; overflow:hidden; }
+      .lp-prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#F6D27A,#D9453D); transition:width .18s; }
+
       .poke-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:310px;margin:8px auto 14px;padding:12px;background:#F2A497;border:3px solid #3E3A39;border-radius:20px;box-shadow:4px 4px 0 #3E3A39}
       .poke-cell{aspect-ratio:1/1;border:3px solid #3E3A39;border-radius:14px;background:radial-gradient(circle,#FFFDF5 60%,#F6D27A 100%);box-shadow:2px 2px 0 #3E3A39;font-size:28px;font-weight:700;display:grid;place-items:center;transition:transform .12s}
       .poke-cell.poked{background:#3E3A39;color:#F6D27A;border-style:dashed;border-color:#D9453D;font-size:22px;animation:lpPop .38s}
@@ -152,18 +157,14 @@
       .ing-btn:disabled{opacity:.4}
       .cauldron{width:110px;height:74px;background:#3E3A39;border-radius:16px 16px 46px 46px;color:#F6D27A;display:grid;place-items:center;font-size:22px;font-weight:700}
 
-      .ice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:10px auto 14px;padding:12px;background:#D6F0FA;border:3px solid #3E3A39;border-radius:18px;box-shadow:4px 4px 0 #3E3A39}
-      .ice-block{height:82px;border:3px solid #3E3A39;border-radius:14px;background:linear-gradient(135deg,#FFFFFF 0 45%,#A8D3E6 100%);box-shadow:3px 3px 0 #3E3A39;font-size:28px;font-weight:700;display:grid;place-items:center;transition:transform .14s}
-      .ice-block.cracked{background:#FFF3C4;border-color:#D9453D;color:#D9453D;font-size:20px;animation:lpPop .35s}
-      .ice-block.dim{opacity:.48}
-
-      .donut-stage{height:185px;background:#FDEBE6;display:flex;align-items:center;justify-content:center}
-      .donut-ring{width:136px;height:136px;border-radius:50%;border:3.5px solid #3E3A39;background:conic-gradient(#F2A497 0 90deg,#F6D27A 90deg 180deg,#A8D3E6 180deg 270deg,#B9DAA5 270deg 360deg);box-shadow:4px 4px 0 #3E3A39;display:grid;place-items:center;transition:transform 1.3s cubic-bezier(.15,.85,.25,1)}
-      .donut-hole{width:54px;height:54px;border-radius:50%;background:#FDEBE6;border:3px solid #3E3A39;display:grid;place-items:center;font-weight:700;font-size:18px;color:#D9453D}
-
       .diver-sea{height:185px;background:linear-gradient(180deg,#7CC4E4 0 50%,#14456A 50% 100%)}
       .diver-char{position:absolute;top:16px;left:38px;font-size:34px;transition:all .7s ease-in-out;z-index:2}
       .diver-pearl{position:absolute;bottom:20px;right:42px;padding:4px 12px;background:#FFFDF5;border:3px solid #3E3A39;border-radius:999px;font-size:22px;font-weight:700}
+
+      .cookie-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:360px;margin:12px auto 14px}
+      .cookie-btn{padding:14px 6px;border:3px solid #3E3A39;border-radius:18px;background:#FFF7E6;box-shadow:4px 4px 0 #3E3A39;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+      .cookie-btn.open{background:#FFF3C4;border-color:#D9453D;transform:scale(1.06)}
+      .cookie-btn.dim{opacity:.5}
 
       .pinball-box{height:190px;background:#FFF7E6}
       .pb-ball{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#D9453D;border:2.5px solid #3E3A39;transition:all .26s ease-in-out;z-index:2}
@@ -189,9 +190,8 @@
       .ferris-car{position:absolute;width:34px;height:34px;border-radius:50%;border:2.5px solid #3E3A39;display:grid;place-items:center;font-size:16px;font-weight:700}
       .ferris-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:4px 12px;background:#FFF3C4;border:3px solid #3E3A39;border-radius:999px;font-weight:700;font-size:18px;color:#D9453D;z-index:2}
 
-      /* 新增 5 款專屬樣式 */
       .scratch-stage{height:150px;background:#FFF3C4;display:flex;align-items:center;justify-content:center;position:relative}
-      .scratch-cover{position:absolute;inset:12px;border-radius:14px;background:repeating-linear-gradient(45deg,#B8C2CC,#B8C2CC 10px,#CBD5E0 10px,#CBD5E0 20px);border:3px solid #3E3A39;display:grid;place-items:center;font-size:20px;font-weight:800;color:#3E3A39;cursor:pointer;transition:opacity .45s}
+      .scratch-cover{position:absolute;inset:12px;border-radius:14px;background:repeating-linear-gradient(45deg,#B8C2CC,#B8C2CC 10px,#CBD5E0 10px,#CBD5E0 20px);border:3px solid #3E3A39;display:grid;place-items:center;font-size:20px;font-weight:800;color:#3E3A39;cursor:pointer;transition:opacity .35s}
       .cups-row{display:flex;justify-content:center;gap:24px;margin:20px auto;position:relative;height:90px}
       .magic-cup{width:64px;height:74px;border:3px solid #3E3A39;border-radius:14px 14px 30px 30px;background:#F2A497;box-shadow:3px 3px 0 #3E3A39;display:grid;place-items:center;font-size:26px;font-weight:700;transition:transform .35s}
       .rocket-stage{height:185px;background:linear-gradient(180deg,#14456A 0%,#2B6CB0 70%,#E9F4E0 70%,#E9F4E0 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px}
@@ -216,7 +216,7 @@
         const b = ev.target.closest('[data-p]'); if (!b || busy) return; busy = true;
         const all = [...c.querySelectorAll('.poke-cell')]; all.forEach(x=>x.disabled=true);
         b.classList.add('poked'); b.textContent = '💥'; setMsg('啵！戳破紙張，揭曉分數…');
-        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,480))]);
+        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
         if (res && (res.ok || res.already)) {
           b.textContent = `+${res.points}分`; all.forEach(x=>{if(x!==b)x.classList.add('dim');});
           setMsg(`戳中幸運格！獲得 +${res.points} 分！`); showScoreBanner(c, res.points);
@@ -225,117 +225,65 @@
     }
   });
 
-  /* 2. 幸運扭蛋機 */
+  /* 2. 幸運紅包牆 */
   window.LOTTO_PLUGINS.push({
-    title: '🔮 幸運扭蛋機', hint: '轉動黃色旋鈕，看看會掉出哪顆幸運扭蛋！',
+    title: '🧧 幸運紅包牆', hint: '選一個最有緣分的喜氣紅包打開吧！',
+    render(c, fn) {
+      let busy = false; const words = ['福','吉','星','旺','樂','讚'];
+      c.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,86px);gap:10px;justify-content:center;margin:10px auto 14px">${words.map(w=>`<button type="button" class="re-card" style="height:92px;border-radius:14px;border:3px solid #3E3A39;background:#D9453D;color:#F6D27A;box-shadow:3px 3px 0 #3E3A39;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s"><div style="width:36px;height:36px;border-radius:50%;background:#F6D27A;border:2px solid #3E3A39;color:#D9453D;display:grid;place-items:center;font-size:18px;font-weight:700">${w}</div><span style="font-size:12px;margin-top:5px;color:#FFFDF5">點擊開啟</span></button>`).join('')}</div>`;
+      c.firstElementChild.addEventListener('click', async ev => {
+        const b = ev.target.closest('.re-card'); if (!b || busy) return; busy = true;
+        const all = [...c.querySelectorAll('.re-card')]; all.forEach(x=>x.disabled=true);
+        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
+        if (res && (res.ok || res.already)) {
+          const others = [1,2,3,1,2].filter(n=>n!==res.points); let oi = 0;
+          all.forEach(el => { const m = el===b; el.style.background=m?'#FFF3C4':'#FDEBE6'; el.style.color=m?'#D9453D':'#3E3A39'; el.style.opacity=m?'1':'0.55'; if(m)el.style.transform='scale(1.08)'; el.innerHTML=`<span style="font-size:20px;font-weight:700">+${m?res.points:(others[oi++]||1)}分</span>`; });
+          setMsg(`喜氣紅包打開啦！獲得 +${res.points} 分！`); showScoreBanner(c, res.points);
+        }
+      });
+    }
+  });
+
+  /* 3. 敲敲幸運金蛋 */
+  window.LOTTO_PLUGINS.push({
+    title: '🔨 敲敲幸運金蛋', hint: '選一顆閃亮金蛋敲破揭曉大獎！',
     render(c, fn) {
       let busy = false;
-      c.innerHTML = `<div class="gacha-machine"><div class="gacha-globe" id="gGlobe"><div class="gacha-mini" style="bottom:8px;left:22px;background:#F6D27A"></div><div class="gacha-mini" style="bottom:12px;left:58px;background:#A8D3E6"></div><div class="gacha-mini" style="bottom:8px;right:24px;background:#B9DAA5"></div><div class="gacha-mini" style="bottom:36px;left:40px;background:#F2A497"></div></div><div class="gacha-base"><button type="button" class="gacha-knob" id="gKnob">轉動</button><div class="gacha-exit" id="gExit"></div></div></div>`;
-      c.querySelector('#gKnob').onclick = async function(){
-        if(busy)return; busy=true; this.disabled=true; this.classList.add('turned');
-        c.querySelector('#gGlobe').classList.add('shake'); setMsg('喀啦喀啦…扭蛋滾下來啦！');
-        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,600))]);
-        c.querySelector('#gGlobe').classList.remove('shake');
-        if(res && (res.ok || res.already)){ c.querySelector('#gExit').innerHTML=`<div class="gacha-cap">+${res.points}</div>`; setMsg(`掉出幸運扭蛋！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 3. 幸運爬格子 */
-  window.LOTTO_PLUGINS.push({
-    title: '🪜 幸運爬格子', hint: '選擇一條起點路線，順著橫線爬向終點！',
-    render(c, fn) {
-      let busy = false; const route = { map:[2,1,0], paths:['M45,5 V35 H155 V55 H265 V105','M155,5 V35 H45 V75 H155 V105','M265,5 V55 H155 V75 H45 V105'] };
-      c.innerHTML = `<div class="ladder-box"><div class="ladder-top"><button type="button" class="ladder-start" data-ls="0">A</button><button type="button" class="ladder-start" data-ls="1">B</button><button type="button" class="ladder-start" data-ls="2">C</button></div><svg class="ladder-svg" viewBox="0 0 310 110"><line x1="45" y1="5" x2="45" y2="105" stroke="#3E3A39" stroke-width="4"/><line x1="155" y1="5" x2="155" y2="105" stroke="#3E3A39" stroke-width="4"/><line x1="265" y1="5" x2="265" y2="105" stroke="#3E3A39" stroke-width="4"/><line x1="45" y1="35" x2="155" y2="35" stroke="#3E3A39" stroke-width="4"/><line x1="155" y1="55" x2="265" y2="55" stroke="#3E3A39" stroke-width="4"/><line x1="45" y1="75" x2="155" y2="75" stroke="#3E3A39" stroke-width="4"/><path id="lTrace" d="" fill="none" stroke="#D9453D" stroke-width="6" stroke-linecap="round"/></svg><div class="ladder-bot"><div class="ladder-end" id="le0">？</div><div class="ladder-end" id="le1">？</div><div class="ladder-end" id="le2">？</div></div></div>`;
-      c.querySelector('.ladder-top').addEventListener('click', async ev=>{
-        const b = ev.target.closest('[data-ls]'); if(!b||busy)return; busy=true;
-        const s=+b.dataset.ls; c.querySelectorAll('.ladder-start').forEach(x=>x.disabled=true); b.classList.add('on');
-        c.querySelector('#lTrace').setAttribute('d', route.paths[s]); setMsg('順著梯子往下爬囉…');
-        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,550))]);
-        if(res && (res.ok || res.already)){
-          const endIdx=route.map[s], others=[1,2,3].filter(n=>n!==res.points); let oi=0;
-          [0,1,2].forEach(i=>{const el=c.querySelector('#le'+i); if(i===endIdx){el.classList.add('win');el.textContent=`+${res.points} 分`;}else el.textContent=`+${others[oi++]} 分`;});
-          setMsg(`抵達終點！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);
+      c.innerHTML = `<div style="display:flex;justify-content:center;gap:12px;margin:12px auto 14px">${[1,2,3,4].map(n=>`<button type="button" class="ge-egg" style="width:72px;height:88px;border-radius:50% 50% 45% 45%;border:3px solid #3E3A39;background:#F6D27A;box-shadow:3px 3px 0 #3E3A39;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s"><span style="font-size:30px">🥚</span><span style="font-size:13px;font-weight:700">#${n}</span></button>`).join('')}</div>`;
+      c.firstElementChild.addEventListener('click', async ev => {
+        const b = ev.target.closest('.ge-egg'); if (!b || busy) return; busy = true;
+        const all = [...c.querySelectorAll('.ge-egg')]; all.forEach(x=>x.disabled=true);
+        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
+        if (res && (res.ok || res.already)) {
+          const others = [1,2,3,2].filter(n=>n!==res.points); let oi = 0;
+          all.forEach(el => { const m = el===b; el.style.borderRadius='16px'; el.style.background=m?'#FFF3C4':'#EFECE6'; el.style.opacity=m?'1':'0.55'; if(m)el.style.transform='scale(1.1)'; el.innerHTML=`<span style="font-size:24px">${m?'🐣':'💥'}</span><span style="font-size:15px;font-weight:700;color:${m?'#D9453D':'#3E3A39'}">+${m?res.points:others[oi++]}分</span>`; });
+          setMsg(`敲開金蛋！獲得 +${res.points} 分！`); showScoreBanner(c, res.points);
         }
       });
     }
   });
 
-  /* 4. 夜市丟沙包砸瓶子 */
+  /* 4. 射飛鏢氣球 */
   window.LOTTO_PLUGINS.push({
-    title: '🍼 夜市丟沙包砸瓶子', hint: '砸倒幾瓶牛奶罐就得幾分！',
+    title: '🎯 射飛鏢氣球', hint: '選一顆彩色氣球射出飛鏢！',
     render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage bottle-stage"><div class="bottle-row"><div class="milk-bottle" id="mb0">🥛</div><div class="milk-bottle" id="mb1">🥛</div><div class="milk-bottle" id="mb2">🥛</div></div><button type="button" class="btn green sm" id="throwBag">丟出沙包！ 🥎</button></div>`;
-      c.querySelector('#throwBag').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; setMsg('咻——沙包飛向牛奶瓶！');
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
-        if(res && (res.ok || res.already)){
-          const k=Math.min(3,Math.max(1,res.points));
-          for(let i=0;i<k;i++){const b=c.querySelector('#mb'+i); b.classList.add(i%2===0?'fall-l':'fall-r'); b.textContent='💥';}
-          setMsg(`砸倒了 ${k} 瓶牛奶罐！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);
+      let busy = false; const colors = ['#F2A497','#A8D3E6','#B9DAA5','#F6D27A','#D7C4F2','#F7B7D2'];
+      c.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,86px);gap:10px;justify-content:center;margin:10px auto 14px">${colors.map((cl,i)=>`<button type="button" class="db-ball" style="height:86px;border-radius:16px;border:3px solid #3E3A39;background:#FFFEFA;box-shadow:3px 3px 0 #3E3A39;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s"><div style="width:42px;height:48px;border-radius:50% 50% 48% 48%;background:${cl};border:2.5px solid #3E3A39;display:grid;place-items:center;font-weight:700;font-size:15px">${i+1}</div><div style="width:2.5px;height:10px;background:#3E3A39"></div></button>`).join('')}</div>`;
+      c.firstElementChild.addEventListener('click', async ev => {
+        const b = ev.target.closest('.db-ball'); if (!b || busy) return; busy = true;
+        const all = [...c.querySelectorAll('.db-ball')]; all.forEach(x=>x.disabled=true);
+        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,400))]);
+        if (res && (res.ok || res.already)) {
+          b.style.transform='scale(1.12)'; b.style.background='#FFF3C4'; b.style.borderColor='#D9453D';
+          b.innerHTML=`<span style="font-size:26px">💥</span><span style="font-size:16px;font-weight:700;color:#D9453D">+${res.points}分</span>`;
+          all.forEach(el=>{if(el!==b)el.style.opacity='0.5';});
+          setMsg(`正中氣球！獲得 +${res.points} 分！`); showScoreBanner(c, res.points);
         }
-      };
-    }
-  });
-
-  /* 5. 幸運保齡球 */
-  window.LOTTO_PLUGINS.push({
-    title: '🎳 幸運保齡球', hint: '球路越靠近紅心撞倒越多瓶！全倒 +3 分！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage bowl-lane"><div class="bowl-pins"><div class="bpin" id="bp0"></div><div class="bpin" id="bp1"></div><div class="bpin" id="bp2"></div><div class="bpin" id="bp3"></div><div class="bpin" id="bp4"></div></div><div class="bowl-ball" id="bBall">🎳</div></div><button type="button" class="btn green sm" id="rollBowl">滾出保齡球！</button>`;
-      c.querySelector('#rollBowl').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; setMsg('咕嚕嚕…保齡球衝向球瓶！');
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,200))]);
-        const pts=(res&&res.points)||1;
-        const offsetX=pts>=3?0:(pts===2?24:-44);
-        const knocked=pts>=3?[0,1,2,3,4]:(pts===2?[2,3,4]:[0,1]);
-        c.querySelector('#bBall').style.transform=`translate(${offsetX}px,-108px) scale(.75)`;
-        await new Promise(r=>setTimeout(r,450));
-        knocked.forEach(i=>c.querySelector('#bp'+i).classList.add(i<=2?'knock-l':'knock-r'));
-        setMsg(pts>=3?`STRIKE 全倒！獲得 +${pts} 分！`:`撞倒 ${knocked.length} 支球瓶！獲得 +${pts} 分！`); showScoreBanner(c,pts);
-      };
-    }
-  });
-
-  /* 6. 幸運大骰子 */
-  window.LOTTO_PLUGINS.push({
-    title: '🎲 幸運大骰子', hint: '擲出大骰子，看看骰出幾分！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="dice-stage"><div class="dice-cube" id="dCube">🎲</div></div><button type="button" class="btn green sm" id="rollDice">擲出大骰子！</button>`;
-      c.querySelector('#rollDice').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const cube=c.querySelector('#dCube'); cube.classList.add('rolling');
-        const faces=['+1','+2','+3','⭐']; let i=0; const iv=setInterval(()=>cube.textContent=faces[i++%4],90);
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,700))]);
-        clearInterval(iv); cube.classList.remove('rolling');
-        if(res && (res.ok || res.already)){ cube.textContent=`+${res.points}`; setMsg(`擲出幸運點數 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 7. 草原趣味賽馬 */
-  window.LOTTO_PLUGINS.push({
-    title: '🐎 草原趣味賽馬', hint: '選一匹小馬應援，名次越高分數越高！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage horse-track"><div class="horse-lane"><span class="horse-runner" id="hr0">🐎</span><div class="horse-finish"></div></div><div class="horse-lane"><span class="horse-runner" id="hr1">🦄</span><div class="horse-finish"></div></div><div class="horse-lane"><span class="horse-runner" id="hr2">🦓</span><div class="horse-finish"></div></div></div><div class="horse-btns"><button type="button" class="btn sm" data-h="0">1號駿馬</button><button type="button" class="btn sm sky" data-h="1">2號獨角獸</button><button type="button" class="btn sm coral" data-h="2">3號斑馬</button></div>`;
-      c.querySelector('.horse-btns').addEventListener('click', async ev=>{
-        const b=ev.target.closest('[data-h]'); if(!b||busy)return; busy=true; const pick=+b.dataset.h;
-        c.querySelectorAll('[data-h]').forEach(x=>x.disabled=true); setMsg('砰！起跑槍響，全速衝刺！');
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,150))]);
-        const pts=(res&&res.points)||1;
-        const myD=pts>=3?280:(pts===2?245:210);
-        const od=pts>=3?[235,210]:(pts===2?[280,210]:[280,250]); let oi=0;
-        [0,1,2].forEach(i=>c.querySelector('#hr'+i).style.left=(i===pick?myD:od[oi++])+'px');
-        await new Promise(r=>setTimeout(r,1050));
-        b.textContent=`🏆 +${pts}分`; setMsg(`第 ${pts>=3?'1':(pts===2?'2':'3')} 名衝線！獲得 +${pts} 分！`); showScoreBanner(c,pts);
       });
     }
   });
 
-  /* 8. 充氣爆氣球 */
+  /* 5. 充氣爆氣球挑戰 */
   window.LOTTO_PLUGINS.push({
     title: '🎈 充氣爆氣球挑戰', hint: '連按 4 下把氣球吹爆揭曉分數！',
     render(c, fn) {
@@ -343,7 +291,7 @@
       c.innerHTML=`<div class="lp-stage balloon-stage"><div class="big-balloon" id="bb">0 / 4</div></div><button type="button" class="btn sm" id="pb">用力打氣！ 💨</button>`;
       c.querySelector('#pb').onclick=async function(){
         if(busy)return; p++; const bb=c.querySelector('#bb');
-        if(p<4){ bb.style.transform=`scale(${1+p*0.28})`; bb.textContent=`${p} / 4`; return; }
+        if(p<4){ bb.style.transform=`scale(${1+p*0.28})`; bb.textContent=`${p} / 4`; setMsg(p===3?'快爆啦！再打最後一下！':'氣球變大囉，繼續按！'); return; }
         busy=true; this.disabled=true; bb.classList.add('boom'); bb.textContent='💥';
         const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
         if(res && (res.ok || res.already)){ bb.textContent=`+${res.points} 分`; setMsg(`氣球炸出大驚喜！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
@@ -351,40 +299,149 @@
     }
   });
 
-  /* 9. 幸運籃子接星星 */
+  /* 6. 狂點孵蛋大作戰 */
   window.LOTTO_PLUGINS.push({
-    title: '🧺 幸運籃子接星星', hint: '看準搖擺籃子接住大星星！',
+    title: '🥚 狂點孵蛋大作戰', hint: '連點恐龍蛋 4 下，敲破蛋殼孵出寶寶！',
     render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage catch-stage" id="cs"><div class="fall-star" id="fs">⭐</div><div class="catch-basket" id="cb">接星星</div></div><button type="button" class="btn green sm" id="cbtn">接住星星！</button>`;
-      c.querySelector('#cbtn').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true;
-        const st=c.querySelector('#cs').getBoundingClientRect(), bk=c.querySelector('#cb'), br=bk.getBoundingClientRect();
-        const curL=br.left-st.left; bk.classList.add('paused'); bk.style.left=`${curL}px`;
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,150))]);
-        const pts=(res&&res.points)||1;
-        const fs=c.querySelector('#fs'); fs.style.left=`${curL+br.width/2+(pts>=3?0:(pts===2?10:-18))}px`; fs.style.top='112px';
-        await new Promise(r=>setTimeout(r,500)); fs.style.display='none'; bk.textContent=`⭐+${pts}分`;
-        setMsg(`成功接住大星星！獲得 +${pts} 分！`); showScoreBanner(c,pts);
+      let hits=0, busy=false;
+      c.innerHTML=`<div class="lp-stage" style="background:#E9F4E0;text-align:center"><div class="lp-tap-big" id="eggTap">🥚</div><div class="lp-prog-bar"><div class="lp-prog-fill" id="eggBar"></div></div></div><button type="button" class="btn green sm" id="eggBtn">敲一下！(0/4)</button>`;
+      const tap=async()=>{
+        if(busy)return; hits++;
+        const el=c.querySelector('#eggTap'), bar=c.querySelector('#eggBar'), btn=c.querySelector('#eggBtn');
+        bar.style.width=`${hits*25}%`; el.style.animation='none'; void el.offsetWidth; el.style.animation='lpWobble .3s';
+        if(hits<4){ btn.textContent=`敲一下！(${hits}/4)`; setMsg(`喀啦！裂痕越來越大囉 (${hits}/4)`); return; }
+        busy=true; btn.disabled=true; btn.textContent='破殼而出！';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,400))]);
+        if(res && (res.ok || res.already)){ el.textContent=res.points>=3?'🐉':(res.points===2?'🦖':'🦕'); setMsg(`恐龍寶寶誕生！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+      c.querySelector('#eggTap').onclick=tap; c.querySelector('#eggBtn').onclick=tap;
+    }
+  });
+
+  /* 7. 搖搖可樂大噴發 */
+  window.LOTTO_PLUGINS.push({
+    title: '🥤 搖搖可樂大噴發', hint: '狂搖 4 下把汽水搖到噴發！',
+    render(c, fn) {
+      let s=0, busy=false;
+      c.innerHTML=`<div class="lp-stage" style="background:#FDEBE6;text-align:center"><div class="lp-tap-big" id="sodaTap">🥤</div><div class="lp-prog-bar"><div class="lp-prog-fill" id="sodaBar"></div></div></div><button type="button" class="btn coral sm" id="sodaBtn">用力搖一搖！(0/4)</button>`;
+      const tap=async()=>{
+        if(busy)return; s++;
+        const el=c.querySelector('#sodaTap'), bar=c.querySelector('#sodaBar'), btn=c.querySelector('#sodaBtn');
+        bar.style.width=`${s*25}%`; el.style.animation='none'; void el.offsetWidth; el.style.animation='lpShake .3s';
+        if(s<4){ btn.textContent=`用力搖一搖！(${s}/4)`; setMsg(`氣泡狂冒！壓力指數 ${s*25}%`); return; }
+        busy=true; btn.disabled=true; btn.textContent='咻——大噴發！'; el.textContent='🌋';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
+        if(res && (res.ok || res.already)){ setMsg(`汽水噴出大獎！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+      c.querySelector('#sodaTap').onclick=tap; c.querySelector('#sodaBtn').onclick=tap;
+    }
+  });
+
+  /* 8. 連敲破冰大挑戰 */
+  window.LOTTO_PLUGINS.push({
+    title: '🧊 連敲破冰大挑戰', hint: '用力敲冰磚 4 下，敲碎取出寶石！',
+    render(c, fn) {
+      let h=0, busy=false;
+      c.innerHTML=`<div class="lp-stage" style="background:#D6F0FA;text-align:center"><div class="lp-tap-big" id="iceTap">🧊</div><div class="lp-prog-bar"><div class="lp-prog-fill" id="iceBar"></div></div></div><button type="button" class="btn sky sm" id="iceBtn">⛏️ 敲冰塊！(0/4)</button>`;
+      const tap=async()=>{
+        if(busy)return; h++;
+        const el=c.querySelector('#iceTap'), bar=c.querySelector('#iceBar'), btn=c.querySelector('#iceBtn');
+        bar.style.width=`${h*25}%`; el.style.animation='none'; void el.offsetWidth; el.style.animation='lpShake .25s';
+        if(h<4){ btn.textContent=`⛏️ 敲冰塊！(${h}/4)`; setMsg(`冰塊出現裂痕囉 (${h}/4)`); return; }
+        busy=true; btn.disabled=true; btn.textContent='敲破啦！';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,400))]);
+        if(res && (res.ok || res.already)){ el.textContent='💎'; setMsg(`救出閃亮寶石！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+      c.querySelector('#iceTap').onclick=tap; c.querySelector('#iceBtn').onclick=tap;
+    }
+  });
+
+  /* 9. 節奏大鼓狂敲 */
+  window.LOTTO_PLUGINS.push({
+    title: '🥁 節奏大鼓狂敲', hint: '連敲 4 下祭典大鼓，炸出好運彩帶！',
+    render(c, fn) {
+      let h=0, busy=false;
+      c.innerHTML=`<div class="lp-stage" style="background:#FFF3D1;text-align:center"><div class="lp-tap-big" id="drTap">🥁</div><div class="lp-prog-bar"><div class="lp-prog-fill" id="drBar"></div></div></div><button type="button" class="btn sm" id="drBtn">咚！敲大鼓！(0/4)</button>`;
+      const tap=async()=>{
+        if(busy)return; h++;
+        const el=c.querySelector('#drTap'), bar=c.querySelector('#drBar'), btn=c.querySelector('#drBtn');
+        bar.style.width=`${h*25}%`; el.style.transform=`scale(${1+h*0.1})`; setTimeout(()=>el.style.transform='scale(1)',120);
+        if(h<4){ btn.textContent=`咚！敲大鼓！(${h}/4)`; setMsg(`節奏超讚！繼續敲 (${h}/4)`); return; }
+        busy=true; btn.disabled=true; btn.textContent='🎉 祭典大成功！'; el.textContent='🎊';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,400))]);
+        if(res && (res.ok || res.already)){ setMsg(`鼓聲響徹全班！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+      c.querySelector('#drTap').onclick=tap; c.querySelector('#drBtn').onclick=tap;
+    }
+  });
+
+  /* 10. 層層拆禮物 */
+  window.LOTTO_PLUGINS.push({
+    title: '🎁 層層拆禮物', hint: '連拆 3 層包裝紙揭曉神秘大禮！',
+    render(c, fn) {
+      let h=0, busy=false; const layers=['🎁','🎀','📦'];
+      c.innerHTML=`<div class="lp-stage" style="background:#FFF7E6;text-align:center"><div class="lp-tap-big" id="gfTap">🎁</div><div class="lp-prog-bar"><div class="lp-prog-fill" id="gfBar"></div></div></div><button type="button" class="btn coral sm" id="gfBtn">拆開包裝！(0/3)</button>`;
+      const tap=async()=>{
+        if(busy)return; h++;
+        const el=c.querySelector('#gfTap'), bar=c.querySelector('#gfBar'), btn=c.querySelector('#gfBtn');
+        bar.style.width=`${Math.round(h*33.3)}%`;
+        if(h<3){ el.textContent=layers[h]; btn.textContent=`拆開包裝！(${h}/3)`; setMsg(`哇，裡面還有一層！再拆一次！`); return; }
+        busy=true; btn.disabled=true; btn.textContent='打開啦！'; el.textContent='✨';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,400))]);
+        if(res && (res.ok || res.already)){ el.textContent='🏆'; setMsg(`拆出超棒大禮！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+      c.querySelector('#gfTap').onclick=tap; c.querySelector('#gfBtn').onclick=tap;
+    }
+  });
+
+  /* 11. 快樂小農夫澆水 */
+  window.LOTTO_PLUGINS.push({
+    title: '🌱 快樂小農夫澆水', hint: '連按 3 下讓小樹苗開花結果！',
+    render(c, fn) {
+      let w=0, busy=false; const st=['🌱','🌿','🌳'];
+      c.innerHTML=`<div class="lp-stage plant-stage"><div class="plant-bud" id="pb">🌱</div><div class="plant-pot" id="pp">小花盆</div></div><button type="button" class="btn green sm" id="wb">澆水施肥！(0/3)</button>`;
+      c.querySelector('#wb').onclick=async function(){
+        if(busy)return; w++; const pb=c.querySelector('#pb');
+        if(w<3){ pb.textContent=st[w]; pb.style.transform=`scale(${1+w*0.25})`; this.textContent=`澆水施肥！(${w}/3)`; return; }
+        busy=true; this.disabled=true; this.textContent='🌸 開花結果啦！'; pb.style.transform='scale(1.65)';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
+        if(res && (res.ok || res.already)){ pb.textContent=res.points>=3?'🍎👑🍎':(res.points===2?'🍎🍎':'🍎'); const pp=c.querySelector('#pp'); pp.style.background='#F6D27A'; pp.style.color='#D9453D'; pp.textContent=`+${res.points} 分`; setMsg(`大豐收！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
       };
     }
   });
 
-  /* 10. 許願吹蠟燭 */
+  /* 12. 幸運銀漆刮刮樂 */
   window.LOTTO_PLUGINS.push({
-    title: '🎂 許願吹蠟燭', hint: '用力吹一口氣吹熄蛋糕蠟燭！',
+    title: '🪙 幸運銀漆刮刮樂', hint: '連點 3 下刮開銀色塗層揭曉大獎！',
     render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage cake-stage"><div class="candles-row"><div class="candle-item"><span class="flame">🔥</span><div class="candle-stick"></div></div><div class="candle-item"><span class="flame">🔥</span><div class="candle-stick" style="background:#F6D27A"></div></div><div class="candle-item"><span class="flame">🔥</span><div class="candle-stick" style="background:#B9DAA5"></div></div></div><div class="cake-body" id="ckb">🎂 許願蛋糕</div></div><button type="button" class="btn sky sm" id="blow">呼～吹熄蠟燭！</button>`;
-      c.querySelector('#blow').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; c.querySelectorAll('.flame').forEach(f=>f.classList.add('out'));
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,500))]);
-        if(res && (res.ok || res.already)){ const b=c.querySelector('#ckb'); b.style.background='#F6D27A'; b.style.color='#D9453D'; b.textContent=`+${res.points} 分`; setMsg(`願望實現！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      let rubs=0, busy=false;
+      c.innerHTML=`<div class="lp-stage scratch-stage"><div style="font-size:32px;font-weight:800;color:#D9453D" id="scRes">？</div><div class="scratch-cover" id="scCov">點我刮開銀漆 (0/3)</div></div>`;
+      c.querySelector('#scCov').onclick=async function(){
+        if(busy)return; rubs++;
+        if(rubs<3){ this.style.opacity=`${1-rubs*0.28}`; this.textContent=`繼續刮開 (${rubs}/3)`; return; }
+        busy=true; this.style.opacity='0'; this.style.pointerEvents='none';
+        const res=await fn(); if(res && (res.ok || res.already)){ c.querySelector('#scRes').textContent=`🎉 +${res.points} 分`; setMsg(`刮出好運！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
       };
     }
   });
 
-  /* 11. 神秘海盜開寶箱 */
+  /* 13. 魔法藥水調配師 */
+  window.LOTTO_PLUGINS.push({
+    title: '⚗️ 魔法藥水調配師', hint: '把 3 種魔法材料丟進鍋爐煉製藥水！',
+    render(c, fn) {
+      let a=0, busy=false;
+      c.innerHTML=`<div class="lp-stage potion-stage"><div class="potion-ing"><button type="button" class="ing-btn">🍄 蘑菇</button><button type="button" class="ing-btn">🌿 幸運草</button><button type="button" class="ing-btn">✨ 星塵</button></div><div class="cauldron" id="ce">0 / 3</div></div>`;
+      c.querySelector('.potion-ing').addEventListener('click', async ev=>{
+        const b=ev.target.closest('.ing-btn'); if(!b||busy)return; b.disabled=true; a++;
+        const ce=c.querySelector('#ce'); ce.textContent=`${a} / 3`; if(a<3)return;
+        busy=true; ce.textContent='💨 煉製中…';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,550))]);
+        if(res && (res.ok || res.already)){ ce.style.background='#D9453D'; ce.style.color='#FFF3C4'; ce.textContent=`🧪 +${res.points}分`; setMsg(`煉製成功！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      });
+    }
+  });
+
+  /* 14. 神秘海盜開寶箱 */
   window.LOTTO_PLUGINS.push({
     title: '🗝️ 神秘海盜開寶箱', hint: '選一個藏寶箱打開尋寶！',
     render(c, fn) {
@@ -403,7 +460,26 @@
     }
   });
 
-  /* 12. 草原打地鼠 */
+  /* 15. 幸運籤餅敲開樂 */
+  window.LOTTO_PLUGINS.push({
+    title: '🥠 幸運籤餅敲開樂', hint: '選一塊酥脆的幸運餅乾剝開！',
+    render(c, fn) {
+      let busy=false; const tags=['開心餅','智慧餅','勇氣餅'];
+      c.innerHTML=`<div class="cookie-row">${tags.map((t,i)=>`<button type="button" class="cookie-btn" data-ck="${i}"><span style="font-size:40px">🥠</span><span style="font-size:16px;font-weight:700">${t}</span></button>`).join('')}</div>`;
+      c.firstElementChild.addEventListener('click', async ev=>{
+        const b=ev.target.closest('[data-ck]'); if(!b||busy)return; busy=true;
+        const pk=+b.dataset.ck, all=[...c.querySelectorAll('.cookie-btn')]; all.forEach(x=>x.disabled=true);
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
+        if(res && (res.ok || res.already)){
+          const others=[1,2,3].filter(n=>n!==res.points); let oi=0;
+          all.forEach((x,i)=>{ if(i===pk){x.classList.add('open'); x.innerHTML=`<span style="font-size:34px">📜</span><span style="font-size:22px;font-weight:700;color:#D9453D">+${res.points} 分</span>`;} else{x.classList.add('dim'); x.innerHTML=`<span style="font-size:30px">🍪</span><span style="font-size:16px;font-weight:700">+${others[oi++]} 分</span>`;} });
+          setMsg(`好運紙條揭曉！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);
+        }
+      });
+    }
+  });
+
+  /* 16. 草原打地鼠 */
   window.LOTTO_PLUGINS.push({
     title: '🔨 草原打地鼠', hint: '快點探頭的小地鼠敲出分數！',
     render(c, fn) {
@@ -425,7 +501,7 @@
     }
   });
 
-  /* 13. 歡樂夾娃娃機 */
+  /* 17. 歡樂夾娃娃機 */
   window.LOTTO_PLUGINS.push({
     title: '🕹️ 歡樂夾娃娃機', hint: '看準爪子按下「下爪夾取」！',
     render(c, fn) {
@@ -440,41 +516,7 @@
     }
   });
 
-  /* 14. 幸運拉霸機 */
-  window.LOTTO_PLUGINS.push({
-    title: '🎰 幸運拉霸機', hint: '拉下拉桿轉出三連線大獎！',
-    render(c, fn) {
-      let busy=false; const ic=['⭐','💎','👑','🍀','🚀','🎁'];
-      c.innerHTML=`<div style="display:inline-flex;gap:10px;margin:10px auto 14px;padding:14px 18px;border-radius:18px;background:#FFF3C4;border:3px solid #3E3A39;box-shadow:4px 4px 0 #3E3A39"><div class="sr" style="width:64px;height:74px;border-radius:12px;background:#FFF;border:3px solid #3E3A39;display:grid;place-items:center;font-size:34px">❓</div><div class="sr" style="width:64px;height:74px;border-radius:12px;background:#FFF;border:3px solid #3E3A39;display:grid;place-items:center;font-size:34px">❓</div><div class="sr" style="width:64px;height:74px;border-radius:12px;background:#FFF;border:3px solid #3E3A39;display:grid;place-items:center;font-size:34px">❓</div></div><div><button type="button" class="btn green sm" id="sp">拉下拉桿！</button></div>`;
-      const reels=[...c.querySelectorAll('.sr')];
-      c.querySelector('#sp').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true;
-        const ts=reels.map((el,idx)=>{let i=idx; return setInterval(()=>el.textContent=ic[i++%ic.length],75);});
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,850))]);
-        const target=res&&res.points>=3?'👑':(res&&res.points===2?'💎':'⭐');
-        [0,300,600].forEach((d,i)=>setTimeout(()=>{clearInterval(ts[i]); reels[i].textContent=target; if(i===2&&res){reels[1].textContent=`+${res.points}分`; reels[1].style.fontSize='20px'; reels[1].style.color='#D9453D'; setMsg(`三連線大獎！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);}},d));
-      };
-    }
-  });
-
-  /* 15. 反應力抓流星 */
-  window.LOTTO_PLUGINS.push({
-    title: '⚡ 反應力抓流星', hint: '瞄準中間金色區域抓流星！',
-    render(c, fn) {
-      let busy=false, pos=8, dir=1, stop=false;
-      c.innerHTML=`<div style="width:100%;max-width:340px;height:44px;margin:14px auto;border-radius:999px;background:#14456A;border:3px solid #3E3A39;position:relative;overflow:hidden"><div style="position:absolute;left:36%;width:28%;top:0;bottom:0;background:rgba(246,210,122,.45);border-left:2.5px dashed #F6D27A;border-right:2.5px dashed #F6D27A"></div><div id="scS" style="position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);font-size:24px">🌠</div></div><button type="button" class="btn green sm" id="scB">抓流星！</button>`;
-      const star=c.querySelector('#scS');
-      const iv=setInterval(()=>{if(stop||!star.isConnected){clearInterval(iv);return;} pos+=dir*3.2; if(pos>=92){pos=92;dir=-1;} if(pos<=8){pos=8;dir=1;} star.style.left=`${pos}%`;},20);
-      c.querySelector('#scB').onclick=async function(){
-        if(busy)return; busy=true; stop=true; clearInterval(iv); this.disabled=true;
-        const res=await fn(); const pts=(res&&res.points)||1;
-        star.style.left=pts>=3?'50%':`${pos}%`; star.textContent=pts>=3?'🌟':'⭐';
-        setMsg(`抓住流星！獲得 +${pts} 分！`); showScoreBanner(c,pts);
-      };
-    }
-  });
-
-  /* 16. 街頭投籃機 */
+  /* 18. 街頭投籃機 */
   window.LOTTO_PLUGINS.push({
     title: '🏀 街頭投籃機', hint: '看準移動籃框投籃，空心入網 +3 分！',
     render(c, fn) {
@@ -493,21 +535,43 @@
     }
   });
 
-  /* 17. 池塘釣大魚 */
+  /* 19. 反應力抓流星 */
   window.LOTTO_PLUGINS.push({
-    title: '🎣 池塘釣大魚', hint: '浮標晃動啦，快用力拉竿！',
+    title: '⚡ 反應力抓流星', hint: '瞄準中間金色區域抓流星！',
     render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage fish-pond" id="fp"><div style="position:absolute;top:12px;right:18px;font-size:36px">🎣</div><div class="fish-bobber bite" id="fb">🔴</div></div><button type="button" class="btn green sm" id="pr">用力拉竿！</button>`;
-      c.querySelector('#pr').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const fb=c.querySelector('#fb'); fb.classList.remove('bite'); fb.style.top='20px';
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,500))]);
-        if(res && (res.ok || res.already)){ fb.style.display='none'; c.querySelector('#fp').insertAdjacentHTML('beforeend',`<div class="fish-catch">${res.points>=3?'🐋':(res.points===2?'🐟':'🦐')}</div>`); setMsg(`釣到大寶物！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      let busy=false, pos=8, dir=1, stop=false;
+      c.innerHTML=`<div style="width:100%;max-width:340px;height:44px;margin:14px auto;border-radius:999px;background:#14456A;border:3px solid #3E3A39;position:relative;overflow:hidden"><div style="position:absolute;left:36%;width:28%;top:0;bottom:0;background:rgba(246,210,122,.45);border-left:2.5px dashed #F6D27A;border-right:2.5px dashed #F6D27A"></div><div id="scS" style="position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);font-size:24px">🌠</div></div><button type="button" class="btn green sm" id="scB">抓流星！</button>`;
+      const star=c.querySelector('#scS');
+      const iv=setInterval(()=>{if(stop||!star.isConnected){clearInterval(iv);return;} pos+=dir*3.2; if(pos>=92){pos=92;dir=-1;} if(pos<=8){pos=8;dir=1;} star.style.left=`${pos}%`;},20);
+      c.querySelector('#scB').onclick=async function(){
+        if(busy)return; busy=true; stop=true; clearInterval(iv); this.disabled=true;
+        const res=await fn(); const pts=(res&&res.points)||1;
+        star.style.left=pts>=3?'50%':`${pos}%`; star.textContent=pts>=3?'🌟':'⭐';
+        setMsg(`抓住流星！獲得 +${pts} 分！`); showScoreBanner(c,pts);
       };
     }
   });
 
-  /* 18. 旋轉射箭靶 */
+  /* 20. 幸運籃子接星星 */
+  window.LOTTO_PLUGINS.push({
+    title: '🧺 幸運籃子接星星', hint: '看準搖擺籃子接住大星星！',
+    render(c, fn) {
+      let busy=false;
+      c.innerHTML=`<div class="lp-stage catch-stage" id="cs"><div class="fall-star" id="fs">⭐</div><div class="catch-basket" id="cb">接星星</div></div><button type="button" class="btn green sm" id="cbtn">接住星星！</button>`;
+      c.querySelector('#cbtn').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true;
+        const st=c.querySelector('#cs').getBoundingClientRect(), bk=c.querySelector('#cb'), br=bk.getBoundingClientRect();
+        const curL=br.left-st.left; bk.classList.add('paused'); bk.style.left=`${curL}px`;
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,150))]);
+        const pts=(res&&res.points)||1;
+        const fs=c.querySelector('#fs'); fs.style.left=`${curL+br.width/2+(pts>=3?0:(pts===2?10:-18))}px`; fs.style.top='112px';
+        await new Promise(r=>setTimeout(r,500)); fs.style.display='none'; bk.textContent=`⭐+${pts}分`;
+        setMsg(`成功接住大星星！獲得 +${pts} 分！`); showScoreBanner(c,pts);
+      };
+    }
+  });
+
+  /* 21. 旋轉射箭靶 */
   window.LOTTO_PLUGINS.push({
     title: '🎯 旋轉射箭靶', hint: '瞄準紅心放箭射擊！',
     render(c, fn) {
@@ -521,37 +585,7 @@
     }
   });
 
-  /* 19. 遊樂園大力士槌 */
-  window.LOTTO_PLUGINS.push({
-    title: '🔨 遊樂園大力士槌', hint: '全力敲擊，看能量柱能衝多高！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage hammer-stage"><div style="font-size:46px;transition:transform .25s" id="hm">🔨</div><div class="tower-bar"><div class="tower-bell" id="tb">🔔</div><div class="tower-fill" id="tf"></div></div></div><button type="button" class="btn green sm" id="sm">全力敲擊！</button>`;
-      c.querySelector('#sm').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; c.querySelector('#hm').style.transform='rotate(55deg) translateY(14px)';
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,200))]);
-        const pts=(res&&res.points)||1; c.querySelector('#tf').style.height=pts>=3?'100%':(pts===2?'68%':'42%');
-        await new Promise(r=>setTimeout(r,550)); if(pts>=3)c.querySelector('#tb').style.animation='lpShake .4s infinite';
-        setMsg(`敲出驚人力量！獲得 +${pts} 分！`); showScoreBanner(c,pts);
-      };
-    }
-  });
-
-  /* 20. 荷葉青蛙跳跳樂 */
-  window.LOTTO_PLUGINS.push({
-    title: '🐸 荷葉青蛙跳跳樂', hint: '跳過三片荷葉抵達寶藏！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage frog-pond"><div class="lily-pad" style="top:120px;left:24px"></div><div class="lily-pad" style="top:72px;left:112px"></div><div class="lily-pad" style="top:116px;left:198px"></div><div class="lily-pad" style="top:58px;left:265px;background:#F6D27A"></div><div class="frog-char" id="fe" style="top:96px;left:40px">🐸</div><div style="position:absolute;top:32px;left:282px;font-size:28px" id="fg">🎁</div></div><button type="button" class="btn green sm" id="fj">青蛙出發！</button>`;
-      c.querySelector('#fj').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const fe=c.querySelector('#fe'), p=fn();
-        for(const h of [{top:'48px',left:'128px'},{top:'92px',left:'214px'},{top:'34px',left:'278px'}]){await new Promise(r=>setTimeout(r,260)); fe.style.top=h.top; fe.style.left=h.left;}
-        const res=await p; if(res && (res.ok || res.already)){ c.querySelector('#fg').textContent='✨'; setMsg(`抵達寶藏！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 21. 外星飛碟抓牛牧場 */
+  /* 22. 外星飛碟抓牛牧場 */
   window.LOTTO_PLUGINS.push({
     title: '🛸 外星飛碟抓牛牧場', hint: '發射牽引光束吸走幸運乳牛！',
     render(c, fn) {
@@ -569,67 +603,198 @@
     }
   });
 
-  /* 22. 魔法藥水調配師 */
+  /* 23. 魔術師三杯猜球 */
   window.LOTTO_PLUGINS.push({
-    title: '⚗️ 魔法藥水調配師', hint: '把 3 種魔法材料丟進鍋爐煉製藥水！',
+    title: '🎩 魔術師三杯猜球', hint: '魔術師洗牌後，憑直覺選一個杯子！',
     render(c, fn) {
-      let a=0, busy=false;
-      c.innerHTML=`<div class="lp-stage potion-stage"><div class="potion-ing"><button type="button" class="ing-btn">🍄 蘑菇</button><button type="button" class="ing-btn">🌿 幸運草</button><button type="button" class="ing-btn">✨ 星塵</button></div><div class="cauldron" id="ce">0 / 3</div></div>`;
-      c.querySelector('.potion-ing').addEventListener('click', async ev=>{
-        const b=ev.target.closest('.ing-btn'); if(!b||busy)return; b.disabled=true; a++;
-        const ce=c.querySelector('#ce'); ce.textContent=`${a} / 3`; if(a<3)return;
-        busy=true; ce.textContent='💨 煉製中…';
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,550))]);
-        if(res && (res.ok || res.already)){ ce.style.background='#D9453D'; ce.style.color='#FFF3C4'; ce.textContent=`🧪 +${res.points}分`; setMsg(`煉製成功！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      let busy=false;
+      c.innerHTML=`<div class="lp-stage" style="background:#FFF7E6"><div class="cups-row"><button type="button" class="magic-cup" data-m="0">🥤</button><button type="button" class="magic-cup" data-m="1">🥤</button><button type="button" class="magic-cup" data-m="2">🥤</button></div></div>`;
+      const cups=[...c.querySelectorAll('.magic-cup')];
+      c.querySelector('.cups-row').addEventListener('click', async ev=>{
+        const b=ev.target.closest('[data-m]'); if(!b||busy)return; busy=true; cups.forEach(x=>x.disabled=true);
+        cups.forEach((x,i)=>x.style.transform=`translateX(${(i-1)*18}px)`); await new Promise(r=>setTimeout(r,260));
+        cups.forEach(x=>x.style.transform='translateX(0)');
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,350))]);
+        if(res && (res.ok || res.already)){ b.style.background='#FFF3C4'; b.textContent=`+${res.points}`; setMsg(`猜中幸運球！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
       });
     }
   });
 
-  /* 23. 冰山敲冰尋寶 */
+  /* 24. 神準剪刀石頭布 */
   window.LOTTO_PLUGINS.push({
-    title: '🧊 冰山敲冰尋寶', hint: '選一塊冰塊敲碎救出寶石！',
+    title: '✊ 神準剪刀石頭布', hint: '出拳對決，贏了最高 +3 分！',
+    render(c, fn) {
+      let busy=false; const m=['✌️','✊','🖐️'];
+      c.innerHTML=`<div class="lp-stage" style="background:#EBF6FC;text-align:center;font-size:44px;padding:18px" id="rpsOut">🤖 ❓</div><div style="display:flex;justify-content:center;gap:10px">${m.map((ic,i)=>`<button type="button" class="btn sm" data-r="${i}">${ic}</button>`).join('')}</div>`;
+      c.lastElementChild.addEventListener('click', async ev=>{
+        const b=ev.target.closest('[data-r]'); if(!b||busy)return; busy=true; const u=+b.dataset.r;
+        c.querySelectorAll('[data-r]').forEach(x=>x.disabled=true);
+        const res=await fn(); const pts=(res&&res.points)||1;
+        const bot = pts>=3 ? (u+1)%3 : (pts===2 ? u : (u+2)%3);
+        c.querySelector('#rpsOut').textContent=`${m[u]} VS ${m[bot]}`;
+        setMsg(pts>=3?`你贏啦！獲得 +${pts} 分！`:(pts===2?`平手！獲得 +${pts} 分！`:`惜敗安慰獎 +${pts} 分！`)); showScoreBanner(c,pts);
+      });
+    }
+  });
+
+  /* 25. 幸運爬格子 */
+  window.LOTTO_PLUGINS.push({
+    title: '🪜 幸運爬格子', hint: '選擇一條起點路線，順著橫線爬向終點！',
+    render(c, fn) {
+      let busy = false; const route = { map:[2,1,0], paths:['M45,5 V35 H155 V55 H265 V105','M155,5 V35 H45 V75 H155 V105','M265,5 V55 H155 V75 H45 V105'] };
+      c.innerHTML = `<div class="ladder-box"><div class="ladder-top"><button type="button" class="ladder-start" data-ls="0">A</button><button type="button" class="ladder-start" data-ls="1">B</button><button type="button" class="ladder-start" data-ls="2">C</button></div><svg class="ladder-svg" viewBox="0 0 310 110"><line x1="45" y1="5" x2="45" y2="105" stroke="#3E3A39" stroke-width="4"/><line x1="155" y1="5" x2="155" y2="105" stroke="#3E3A39" stroke-width="4"/><line x1="265" y1="5" x2="265" y2="105" stroke="#3E3A39" stroke-width="4"/><line x1="45" y1="35" x2="155" y2="35" stroke="#3E3A39" stroke-width="4"/><line x1="155" y1="55" x2="265" y2="55" stroke="#3E3A39" stroke-width="4"/><line x1="45" y1="75" x2="155" y2="75" stroke="#3E3A39" stroke-width="4"/><path id="lTrace" d="" fill="none" stroke="#D9453D" stroke-width="6" stroke-linecap="round"/></svg><div class="ladder-bot"><div class="ladder-end" id="le0">？</div><div class="ladder-end" id="le1">？</div><div class="ladder-end" id="le2">？</div></div></div>`;
+      c.querySelector('.ladder-top').addEventListener('click', async ev=>{
+        const b = ev.target.closest('[data-ls]'); if(!b||busy)return; busy=true;
+        const s=+b.dataset.ls; c.querySelectorAll('.ladder-start').forEach(x=>x.disabled=true); b.classList.add('on');
+        c.querySelector('#lTrace').setAttribute('d', route.paths[s]); setMsg('順著梯子往下爬囉…');
+        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,550))]);
+        if(res && (res.ok || res.already)){
+          const endIdx=route.map[s], others=[1,2,3].filter(n=>n!==res.points); let oi=0;
+          [0,1,2].forEach(i=>{const el=c.querySelector('#le'+i); if(i===endIdx){el.classList.add('win');el.textContent=`+${res.points} 分`;}else el.textContent=`+${others[oi++]} 分`;});
+          setMsg(`抵達終點！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);
+        }
+      });
+    }
+  });
+
+  /* 26. 幸運扭蛋機 */
+  window.LOTTO_PLUGINS.push({
+    title: '🔮 幸運扭蛋機', hint: '轉動黃色旋鈕掉出幸運扭蛋！',
+    render(c, fn) {
+      let busy = false;
+      c.innerHTML = `<div class="gacha-machine"><div class="gacha-globe" id="gGlobe"><div class="gacha-mini" style="bottom:8px;left:22px;background:#F6D27A"></div><div class="gacha-mini" style="bottom:12px;left:58px;background:#A8D3E6"></div><div class="gacha-mini" style="bottom:8px;right:24px;background:#B9DAA5"></div><div class="gacha-mini" style="bottom:36px;left:40px;background:#F2A497"></div></div><div class="gacha-base"><button type="button" class="gacha-knob" id="gKnob">轉動</button><div class="gacha-exit" id="gExit"></div></div></div>`;
+      c.querySelector('#gKnob').onclick = async function(){
+        if(busy)return; busy=true; this.disabled=true; this.classList.add('turned');
+        c.querySelector('#gGlobe').classList.add('shake'); setMsg('喀啦喀啦…扭蛋滾下來啦！');
+        const [res] = await Promise.all([fn(), new Promise(r=>setTimeout(r,600))]);
+        c.querySelector('#gGlobe').classList.remove('shake');
+        if(res && (res.ok || res.already)){ c.querySelector('#gExit').innerHTML=`<div class="gacha-cap">+${res.points}</div>`; setMsg(`掉出幸運扭蛋！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+    }
+  });
+
+  /* 27. 幸運拉霸機 */
+  window.LOTTO_PLUGINS.push({
+    title: '🎰 幸運拉霸機', hint: '拉下拉桿轉出三連線大獎！',
+    render(c, fn) {
+      let busy=false; const ic=['⭐','💎','👑','🍀','🚀','🎁'];
+      c.innerHTML=`<div style="display:inline-flex;gap:10px;margin:10px auto 14px;padding:14px 18px;border-radius:18px;background:#FFF3C4;border:3px solid #3E3A39;box-shadow:4px 4px 0 #3E3A39"><div class="sr" style="width:64px;height:74px;border-radius:12px;background:#FFF;border:3px solid #3E3A39;display:grid;place-items:center;font-size:34px">❓</div><div class="sr" style="width:64px;height:74px;border-radius:12px;background:#FFF;border:3px solid #3E3A39;display:grid;place-items:center;font-size:34px">❓</div><div class="sr" style="width:64px;height:74px;border-radius:12px;background:#FFF;border:3px solid #3E3A39;display:grid;place-items:center;font-size:34px">❓</div></div><div><button type="button" class="btn green sm" id="sp">拉下拉桿！</button></div>`;
+      const reels=[...c.querySelectorAll('.sr')];
+      c.querySelector('#sp').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true;
+        const ts=reels.map((el,idx)=>{let i=idx; return setInterval(()=>el.textContent=ic[i++%ic.length],75);});
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,850))]);
+        const target=res&&res.points>=3?'👑':(res&&res.points===2?'💎':'⭐');
+        [0,300,600].forEach((d,i)=>setTimeout(()=>{clearInterval(ts[i]); reels[i].textContent=target; if(i===2&&res){reels[1].textContent=`+${res.points}分`; reels[1].style.fontSize='20px'; reels[1].style.color='#D9453D'; setMsg(`三連線大獎！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);}},d));
+      };
+    }
+  });
+
+  /* 28. 夜市丟沙包砸瓶子 */
+  window.LOTTO_PLUGINS.push({
+    title: '🍼 夜市丟沙包砸瓶子', hint: '砸倒幾瓶牛奶罐就得幾分！',
     render(c, fn) {
       let busy=false;
-      c.innerHTML=`<div class="ice-grid">${[0,1,2,3,4,5].map(i=>`<button type="button" class="ice-block" data-i="${i}">🧊</button>`).join('')}</div>`;
-      c.firstElementChild.addEventListener('click', async ev=>{
-        const b=ev.target.closest('[data-i]'); if(!b||busy)return; busy=true;
-        const all=[...c.querySelectorAll('.ice-block')]; all.forEach(x=>x.disabled=true); b.textContent='⛏️';
+      c.innerHTML=`<div class="lp-stage bottle-stage"><div class="bottle-row"><div class="milk-bottle" id="mb0">🥛</div><div class="milk-bottle" id="mb1">🥛</div><div class="milk-bottle" id="mb2">🥛</div></div><button type="button" class="btn green sm" id="throwBag">丟出沙包！ 🥎</button></div>`;
+      c.querySelector('#throwBag').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; setMsg('咻——沙包飛向牛奶瓶！');
         const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
-        if(res && (res.ok || res.already)){ b.classList.add('cracked'); b.textContent=`💎 +${res.points}分`; all.forEach(x=>{if(x!==b)x.classList.add('dim');}); setMsg(`敲出寶石！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+        if(res && (res.ok || res.already)){
+          const k=Math.min(3,Math.max(1,res.points));
+          for(let i=0;i<k;i++){const b=c.querySelector('#mb'+i); b.classList.add(i%2===0?'fall-l':'fall-r'); b.textContent='💥';}
+          setMsg(`砸倒了 ${k} 瓶牛奶罐！獲得 +${res.points} 分！`); showScoreBanner(c,res.points);
+        }
+      };
+    }
+  });
+
+  /* 29. 幸運保齡球 */
+  window.LOTTO_PLUGINS.push({
+    title: '🎳 幸運保齡球', hint: '球路越靠近紅心撞倒越多瓶！全倒 +3 分！',
+    render(c, fn) {
+      let busy=false;
+      c.innerHTML=`<div class="lp-stage bowl-lane"><div class="bowl-pins"><div class="bpin" id="bp0"></div><div class="bpin" id="bp1"></div><div class="bpin" id="bp2"></div><div class="bpin" id="bp3"></div><div class="bpin" id="bp4"></div></div><div class="bowl-ball" id="bBall">🎳</div></div><button type="button" class="btn green sm" id="rollBowl">滾出保齡球！</button>`;
+      c.querySelector('#rollBowl').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; setMsg('咕嚕嚕…保齡球衝向球瓶！');
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,200))]);
+        const pts=(res&&res.points)||1;
+        const offsetX=pts>=3?0:(pts===2?24:-44);
+        const knocked=pts>=3?[0,1,2,3,4]:(pts===2?[2,3,4]:[0,1]);
+        c.querySelector('#bBall').style.transform=`translate(${offsetX}px,-108px) scale(.75)`;
+        await new Promise(r=>setTimeout(r,450));
+        knocked.forEach(i=>c.querySelector('#bp'+i).classList.add(i<=2?'knock-l':'knock-r'));
+        setMsg(pts>=3?`STRIKE 全倒！獲得 +${pts} 分！`:`撞倒 ${knocked.length} 支球瓶！獲得 +${pts} 分！`); showScoreBanner(c,pts);
+      };
+    }
+  });
+
+  /* 30. 幸運大骰子 */
+  window.LOTTO_PLUGINS.push({
+    title: '🎲 幸運大骰子', hint: '擲出大骰子，看看骰出幾分！',
+    render(c, fn) {
+      let busy=false;
+      c.innerHTML=`<div class="dice-stage"><div class="dice-cube" id="dCube">🎲</div></div><button type="button" class="btn green sm" id="rollDice">擲出大骰子！</button>`;
+      c.querySelector('#rollDice').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; const cube=c.querySelector('#dCube'); cube.classList.add('rolling');
+        const faces=['+1','+2','+3','⭐']; let i=0; const iv=setInterval(()=>cube.textContent=faces[i++%4],90);
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,700))]);
+        clearInterval(iv); cube.classList.remove('rolling');
+        if(res && (res.ok || res.already)){ cube.textContent=`+${res.points}`; setMsg(`擲出幸運點數 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+    }
+  });
+
+  /* 31. 草原趣味賽馬 */
+  window.LOTTO_PLUGINS.push({
+    title: '🐎 草原趣味賽馬', hint: '選一匹小馬應援，名次越高分數越高！',
+    render(c, fn) {
+      let busy=false;
+      c.innerHTML=`<div class="lp-stage horse-track"><div class="horse-lane"><span class="horse-runner" id="hr0">🐎</span><div class="horse-finish"></div></div><div class="horse-lane"><span class="horse-runner" id="hr1">🦄</span><div class="horse-finish"></div></div><div class="horse-lane"><span class="horse-runner" id="hr2">🦓</span><div class="horse-finish"></div></div></div><div class="horse-btns"><button type="button" class="btn sm" data-h="0">1號駿馬</button><button type="button" class="btn sm sky" data-h="1">2號獨角獸</button><button type="button" class="btn sm coral" data-h="2">3號斑馬</button></div>`;
+      c.querySelector('.horse-btns').addEventListener('click', async ev=>{
+        const b=ev.target.closest('[data-h]'); if(!b||busy)return; busy=true; const pick=+b.dataset.h;
+        c.querySelectorAll('[data-h]').forEach(x=>x.disabled=true); setMsg('砰！起跑槍響，全速衝刺！');
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,150))]);
+        const pts=(res&&res.points)||1;
+        const myD=pts>=3?280:(pts===2?245:210);
+        const od=pts>=3?[235,210]:(pts===2?[280,210]:[280,250]); let oi=0;
+        [0,1,2].forEach(i=>c.querySelector('#hr'+i).style.left=(i===pick?myD:od[oi++])+'px');
+        await new Promise(r=>setTimeout(r,1050));
+        b.textContent=`🏆 +${pts}分`; setMsg(`第 ${pts>=3?'1':(pts===2?'2':'3')} 名衝線！獲得 +${pts} 分！`); showScoreBanner(c,pts);
       });
     }
   });
 
-  /* 24. 甜蜜甜甜圈轉轉樂 */
+  /* 32. 池塘釣大魚 */
   window.LOTTO_PLUGINS.push({
-    title: '🍩 甜蜜甜甜圈轉轉樂', hint: '轉動甜甜圈揭曉幸運口味！',
+    title: '🎣 池塘釣大魚', hint: '浮標晃動啦，快用力拉竿！',
     render(c, fn) {
       let busy=false;
-      c.innerHTML=`<div class="lp-stage donut-stage"><div class="donut-ring" id="dr"><div class="donut-hole" id="dh">🍩</div></div></div><button type="button" class="btn coral sm" id="db">轉動甜甜圈！</button>`;
-      c.querySelector('#db').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const deg=1080+Math.floor(Math.random()*360);
-        c.querySelector('#dr').style.transform=`rotate(${deg}deg)`;
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,1300))]);
-        if(res && (res.ok || res.already)){ const dh=c.querySelector('#dh'); dh.style.transform=`rotate(-${deg}deg)`; dh.textContent=`+${res.points}分`; setMsg(`美味大獎！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      c.innerHTML=`<div class="lp-stage fish-pond" id="fp"><div style="position:absolute;top:12px;right:18px;font-size:36px">🎣</div><div class="fish-bobber bite" id="fb">🔴</div></div><button type="button" class="btn green sm" id="pr">用力拉竿！</button>`;
+      c.querySelector('#pr').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; const fb=c.querySelector('#fb'); fb.classList.remove('bite'); fb.style.top='20px';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,500))]);
+        if(res && (res.ok || res.already)){ fb.style.display='none'; c.querySelector('#fp').insertAdjacentHTML('beforeend',`<div class="fish-catch">${res.points>=3?'🐋':(res.points===2?'🐟':'🦐')}</div>`); setMsg(`釣到大寶物！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
       };
     }
   });
 
-  /* 25. 深海潛水尋珍珠 */
+  /* 33. 遊樂園大力士槌 */
   window.LOTTO_PLUGINS.push({
-    title: '🤿 深海潛水尋珍珠', hint: '潛入海底打開巨型珍珠貝！',
+    title: '🔨 遊樂園大力士槌', hint: '全力敲擊，看能量柱能衝多高！',
     render(c, fn) {
       let busy=false;
-      c.innerHTML=`<div class="lp-stage diver-sea"><div class="diver-char" id="de">🤿</div><div class="diver-pearl" id="pe">🦪 珍珠貝</div></div><button type="button" class="btn sky sm" id="dv">下潛尋寶！</button>`;
-      c.querySelector('#dv').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const de=c.querySelector('#de'); de.style.top='112px'; de.style.left='155px';
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,750))]);
-        if(res && (res.ok || res.already)){ const pe=c.querySelector('#pe'); pe.style.background='#FFF3C4'; pe.style.borderColor='#D9453D'; pe.style.color='#D9453D'; pe.textContent=`✨ +${res.points} 分`; setMsg(`找到大珍珠！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      c.innerHTML=`<div class="lp-stage hammer-stage"><div style="font-size:46px;transition:transform .25s" id="hm">🔨</div><div class="tower-bar"><div class="tower-bell" id="tb">🔔</div><div class="tower-fill" id="tf"></div></div></div><button type="button" class="btn green sm" id="sm">全力敲擊！</button>`;
+      c.querySelector('#sm').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; c.querySelector('#hm').style.transform='rotate(55deg) translateY(14px)';
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,200))]);
+        const pts=(res&&res.points)||1; c.querySelector('#tf').style.height=pts>=3?'100%':(pts===2?'68%':'42%');
+        await new Promise(r=>setTimeout(r,550)); if(pts>=3)c.querySelector('#tb').style.animation='lpShake .4s infinite';
+        setMsg(`敲出驚人力量！獲得 +${pts} 分！`); showScoreBanner(c,pts);
       };
     }
   });
 
-  /* 26. 夜市彈珠台大冒險 */
+  /* 34. 夜市彈珠台大冒險 */
   window.LOTTO_PLUGINS.push({
     title: '🔮 夜市彈珠台大冒險', hint: '發射彈珠看看掉進哪一格！',
     render(c, fn) {
@@ -649,98 +814,7 @@
     }
   });
 
-  /* 27. 快樂小農夫澆水 */
-  window.LOTTO_PLUGINS.push({
-    title: '🌱 快樂小農夫澆水', hint: '連按 3 下讓小樹苗開花結果！',
-    render(c, fn) {
-      let w=0, busy=false; const st=['🌱','🌿','🌳'];
-      c.innerHTML=`<div class="lp-stage plant-stage"><div class="plant-bud" id="pb">🌱</div><div class="plant-pot" id="pp">小花盆</div></div><button type="button" class="btn green sm" id="wb">澆水施肥！(0/3)</button>`;
-      c.querySelector('#wb').onclick=async function(){
-        if(busy)return; w++; const pb=c.querySelector('#pb');
-        if(w<3){ pb.textContent=st[w]; pb.style.transform=`scale(${1+w*0.25})`; this.textContent=`澆水施肥！(${w}/3)`; return; }
-        busy=true; this.disabled=true; this.textContent='🌸 開花結果啦！'; pb.style.transform='scale(1.65)';
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
-        if(res && (res.ok || res.already)){ pb.textContent=res.points>=3?'🍎👑🍎':(res.points===2?'🍎🍎':'🍎'); const pp=c.querySelector('#pp'); pp.style.background='#F6D27A'; pp.style.color='#D9453D'; pp.textContent=`+${res.points} 分`; setMsg(`大豐收！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 28. 夢幻杯子蛋糕裝飾 */
-  window.LOTTO_PLUGINS.push({
-    title: '🧁 夢幻杯子蛋糕裝飾', hint: '挑一款配料放上杯子蛋糕！',
-    render(c, fn) {
-      let busy=false; const ts=[{ic:'🍓',n:'大草莓'},{ic:'🍒',n:'紅櫻桃'},{ic:'🍫',n:'巧克力'}];
-      c.innerHTML=`<div class="lp-stage cupcake-stage"><div class="cupcake-top" id="ct">✨</div><div class="cupcake-base" id="cb">杯子蛋糕</div></div><div style="display:flex;justify-content:center;gap:10px">${ts.map((t,i)=>`<button type="button" class="btn sm coral" data-t="${i}">${t.ic} ${t.n}</button>`).join('')}</div>`;
-      c.lastElementChild.addEventListener('click', async ev=>{
-        const b=ev.target.closest('[data-t]'); if(!b||busy)return; busy=true;
-        c.querySelectorAll('[data-t]').forEach(x=>x.disabled=true); c.querySelector('#ct').textContent=ts[+b.dataset.t].ic;
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
-        if(res && (res.ok || res.already)){ const cb=c.querySelector('#cb'); cb.style.background='#F6D27A'; cb.style.color='#D9453D'; cb.textContent=`+${res.points} 分`; setMsg(`甜點完成！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      });
-    }
-  });
-
-  /* 29. 恐龍腳印大追蹤 */
-  window.LOTTO_PLUGINS.push({
-    title: '🦕 恐龍腳印大追蹤', hint: '沿著神秘腳印找到恐龍窩！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage dino-map"><div class="dino-step" id="d0" style="bottom:20px;left:28px">🐾</div><div class="dino-step" id="d1" style="bottom:56px;left:96px">🐾</div><div class="dino-step" id="d2" style="bottom:92px;left:168px">🐾</div><div class="dino-nest" id="dn">🥚 恐龍窩</div></div><button type="button" class="btn green sm" id="tb">追蹤腳印！</button>`;
-      c.querySelector('#tb').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const p=fn();
-        for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,250)); c.querySelector('#d'+i).classList.add('lit');}
-        const res=await p; if(res && (res.ok || res.already)){ const dn=c.querySelector('#dn'); dn.style.background='#FFF3C4'; dn.style.borderColor='#D9453D'; dn.style.color='#D9453D'; dn.textContent=`🦖 +${res.points} 分`; setMsg(`找到恐龍窩！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 30. 遊樂園幸運摩天輪 */
-  window.LOTTO_PLUGINS.push({
-    title: '🎡 遊樂園幸運摩天輪', hint: '啟動摩天輪，看看最高點獎勵！',
-    render(c, fn) {
-      let busy=false; const cars=[{bg:'#F6D27A',s:'top:-16px;left:51px'},{bg:'#F2A497',s:'top:51px;right:-16px'},{bg:'#A8D3E6',s:'bottom:-16px;left:51px'},{bg:'#B9DAA5',s:'top:51px;left:-16px'}];
-      c.innerHTML=`<div class="lp-stage ferris-stage"><div class="ferris-wheel" id="fw">${cars.map(x=>`<div class="ferris-car" style="background:${x.bg};${x.s}">⭐</div>`).join('')}</div><div class="ferris-center" id="fc">🎡</div></div><button type="button" class="btn sky sm" id="fb">啟動摩天輪！</button>`;
-      c.querySelector('#fb').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; c.querySelector('#fw').style.transform=`rotate(${720+Math.floor(Math.random()*360)}deg)`;
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,1400))]);
-        if(res && (res.ok || res.already)){ c.querySelector('#fc').textContent=`+${res.points} 分`; setMsg(`摩天輪抵達最高點！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 31. 【全新】幸運銀漆刮刮樂 */
-  window.LOTTO_PLUGINS.push({
-    title: '🪙 幸運銀漆刮刮樂', hint: '連點 3 下刮開銀色塗層揭曉大獎！',
-    render(c, fn) {
-      let rubs=0, busy=false;
-      c.innerHTML=`<div class="lp-stage scratch-stage"><div style="font-size:32px;font-weight:800;color:#D9453D" id="scRes">？</div><div class="scratch-cover" id="scCov">點我刮開銀漆 (0/3)</div></div>`;
-      c.querySelector('#scCov').onclick=async function(){
-        if(busy)return; rubs++;
-        if(rubs<3){ this.style.opacity=`${1-rubs*0.28}`; this.textContent=`繼續刮開 (${rubs}/3)`; return; }
-        busy=true; this.style.opacity='0'; this.style.pointerEvents='none';
-        const res=await fn(); if(res && (res.ok || res.already)){ c.querySelector('#scRes').textContent=`🎉 +${res.points} 分`; setMsg(`刮出好運！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      };
-    }
-  });
-
-  /* 32. 【全新】魔術師三杯猜球 */
-  window.LOTTO_PLUGINS.push({
-    title: '🎩 魔術師三杯猜球', hint: '魔術師快速洗牌後，憑直覺選一個杯子！',
-    render(c, fn) {
-      let busy=false;
-      c.innerHTML=`<div class="lp-stage" style="background:#FFF7E6"><div class="cups-row"><button type="button" class="magic-cup" data-m="0">🥤</button><button type="button" class="magic-cup" data-m="1">🥤</button><button type="button" class="magic-cup" data-m="2">🥤</button></div></div>`;
-      const cups=[...c.querySelectorAll('.magic-cup')];
-      c.querySelector('.cups-row').addEventListener('click', async ev=>{
-        const b=ev.target.closest('[data-m]'); if(!b||busy)return; busy=true; cups.forEach(x=>x.disabled=true);
-        cups.forEach((x,i)=>x.style.transform=`translateX(${(i-1)*18}px)`); await new Promise(r=>setTimeout(r,260));
-        cups.forEach(x=>x.style.transform='translateX(0)');
-        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,350))]);
-        if(res && (res.ok || res.already)){ b.style.background='#FFF3C4'; b.textContent=`+${res.points}`; setMsg(`猜中幸運球！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
-      });
-    }
-  });
-
-  /* 33. 【全新】太空火箭發射台 */
+  /* 35. 太空火箭發射台 */
   window.LOTTO_PLUGINS.push({
     title: '🚀 太空火箭發射台', hint: '按下「點火發射」，看火箭衝上哪個星層！',
     render(c, fn) {
@@ -756,35 +830,78 @@
     }
   });
 
-  /* 34. 【全新】神準剪刀石頭布 */
+  /* 36. 深海潛水尋珍珠 */
   window.LOTTO_PLUGINS.push({
-    title: '✊ 神準剪刀石頭布', hint: '出拳對決，贏了最高 +3 分！',
+    title: '🤿 深海潛水尋珍珠', hint: '點擊「下潛尋寶！」，潛入海底打開巨型珍珠貝！',
     render(c, fn) {
-      let busy=false; const m=['✌️','✊','🖐️'];
-      c.innerHTML=`<div class="lp-stage" style="background:#EBF6FC;text-align:center;font-size:44px;padding:18px" id="rpsOut">🤖 ❓</div><div style="display:flex;justify-content:center;gap:10px">${m.map((ic,i)=>`<button type="button" class="btn sm" data-r="${i}">${ic}</button>`).join('')}</div>`;
+      let busy=false;
+      c.innerHTML=`<div class="lp-stage diver-sea"><div class="diver-char" id="de">🤿</div><div style="position:absolute;top:52px;right:56px;font-size:24px;opacity:.7">🐠</div><div style="position:absolute;bottom:68px;left:42px;font-size:24px;opacity:.7">🐙</div><div class="diver-pearl" id="pe">🦪 珍珠貝</div></div><button type="button" class="btn sky sm" id="dv">🫧 下潛尋寶！</button>`;
+      c.querySelector('#dv').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; const de=c.querySelector('#de'); de.style.top='112px'; de.style.left='155px';
+        setMsg('咕嚕嚕…潛水員游向海底巨型珍珠貝！');
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,750))]);
+        if(res && (res.ok || res.already)){ const pe=c.querySelector('#pe'); pe.style.background='#FFF3C4'; pe.style.borderColor='#D9453D'; pe.style.color='#D9453D'; pe.textContent=`✨ +${res.points} 分`; setMsg(`找到閃亮大珍珠！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+    }
+  });
+
+  /* 37. 荷葉青蛙跳跳樂 */
+  window.LOTTO_PLUGINS.push({
+    title: '🐸 荷葉青蛙跳跳樂', hint: '點擊「青蛙出發！」，跳過三片荷葉抵達寶藏！',
+    render(c, fn) {
+      let busy=false;
+      c.innerHTML=`<div class="lp-stage frog-pond"><div class="lily-pad" style="top:120px;left:24px"></div><div class="lily-pad" style="top:72px;left:112px"></div><div class="lily-pad" style="top:116px;left:198px"></div><div class="lily-pad" style="top:58px;left:265px;background:#F6D27A"></div><div class="frog-char" id="fe" style="top:96px;left:40px">🐸</div><div style="position:absolute;top:32px;left:282px;font-size:28px" id="fg">🎁</div></div><button type="button" class="btn green sm" id="fj">🐸 青蛙出發！</button>`;
+      c.querySelector('#fj').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; const fe=c.querySelector('#fe'), p=fn();
+        setMsg('呱呱！小青蛙正在荷葉上跳躍…');
+        for(const h of [{top:'48px',left:'128px'},{top:'92px',left:'214px'},{top:'34px',left:'278px'}]){await new Promise(r=>setTimeout(r,260)); fe.style.top=h.top; fe.style.left=h.left;}
+        const res=await p; if(res && (res.ok || res.already)){ c.querySelector('#fg').textContent='✨'; setMsg(`小青蛙順利抵達寶藏！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+    }
+  });
+
+  /* 38. 夢幻杯子蛋糕裝飾 */
+  window.LOTTO_PLUGINS.push({
+    title: '🧁 夢幻杯子蛋糕裝飾', hint: '挑一款你最喜歡的甜點配料放上杯子蛋糕吧！',
+    render(c, fn) {
+      let busy=false; const ts=[{ic:'🍓',n:'大草莓'},{ic:'🍒',n:'紅櫻桃'},{ic:'🍫',n:'巧克力'}];
+      c.innerHTML=`<div class="lp-stage cupcake-stage"><div class="cupcake-top" id="ct">✨</div><div class="cupcake-base" id="cb">杯子蛋糕</div></div><div style="display:flex;justify-content:center;gap:10px">${ts.map((t,i)=>`<button type="button" class="btn sm coral" data-t="${i}">${t.ic} ${t.n}</button>`).join('')}</div>`;
       c.lastElementChild.addEventListener('click', async ev=>{
-        const b=ev.target.closest('[data-r]'); if(!b||busy)return; busy=true; const u=+b.dataset.r;
-        c.querySelectorAll('[data-r]').forEach(x=>x.disabled=true);
-        const res=await fn(); const pts=(res&&res.points)||1;
-        const bot = pts>=3 ? (u+1)%3 : (pts===2 ? u : (u+2)%3);
-        c.querySelector('#rpsOut').textContent=`${m[u]} VS ${m[bot]}`;
-        setMsg(pts>=3?`你贏啦！獲得 +${pts} 分！`:(pts===2?`平手！獲得 +${pts} 分！`:`惜敗安慰獎 +${pts} 分！`)); showScoreBanner(c,pts);
+        const b=ev.target.closest('[data-t]'); if(!b||busy)return; busy=true;
+        const pick=ts[+b.dataset.t]; c.querySelectorAll('[data-t]').forEach(x=>x.disabled=true); c.querySelector('#ct').textContent=pick.ic;
+        setMsg(`放上美味的${pick.n}，正在計算美味分數…`);
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,450))]);
+        if(res && (res.ok || res.already)){ const cb=c.querySelector('#cb'); cb.style.background='#F6D27A'; cb.style.color='#D9453D'; cb.textContent=`+${res.points} 分`; setMsg(`超完美甜點完成！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
       });
     }
   });
 
-  /* 35. 【全新】幸運彈簧蓄力跳 */
+  /* 39. 恐龍腳印大追蹤 */
   window.LOTTO_PLUGINS.push({
-    title: '🦘 幸運彈簧蓄力跳', hint: '點擊「蓄力起跳」，看小袋鼠能跳多高！',
+    title: '🦕 恐龍腳印大追蹤', hint: '點擊「追蹤腳印！」，沿著神秘腳印找到恐龍寶藏窩！',
     render(c, fn) {
       let busy=false;
-      c.innerHTML=`<div class="lp-stage" style="height:175px;background:#E9F4E0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px"><div id="kg" style="font-size:44px;transition:transform .55s cubic-bezier(.2,1.6,.4,1)">🦘</div></div><button type="button" class="btn green sm" id="kgB">蓄力起跳！</button>`;
-      c.querySelector('#kgB').onclick=async function(){
-        if(busy)return; busy=true; this.disabled=true; const kg=c.querySelector('#kg');
-        kg.style.transform='scaleY(0.75) translateY(8px)'; await new Promise(r=>setTimeout(r,200));
-        const res=await fn(); const pts=(res&&res.points)||1;
-        kg.style.transform=`translateY(-${pts>=3?95:(pts===2?65:40)}px) scale(1.15)`;
-        await new Promise(r=>setTimeout(r,550)); setMsg(`跳得超高！獲得 +${pts} 分！`); showScoreBanner(c,pts);
+      c.innerHTML=`<div class="lp-stage dino-map"><div class="dino-step" id="d0" style="bottom:20px;left:28px">🐾</div><div class="dino-step" id="d1" style="bottom:56px;left:96px">🐾</div><div class="dino-step" id="d2" style="bottom:92px;left:168px">🐾</div><div class="dino-nest" id="dn">🥚 恐龍窩</div></div><button type="button" class="btn green sm" id="tb">🔍 追蹤腳印！</button>`;
+      c.querySelector('#tb').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; const p=fn();
+        setMsg('順著大腳印一步一步往前追蹤…');
+        for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,250)); c.querySelector('#d'+i).classList.add('lit');}
+        const res=await p; if(res && (res.ok || res.already)){ const dn=c.querySelector('#dn'); dn.style.background='#FFF3C4'; dn.style.borderColor='#D9453D'; dn.style.color='#D9453D'; dn.textContent=`🦖 +${res.points} 分`; setMsg(`找到恐龍寶藏窩了！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
+      };
+    }
+  });
+
+  /* 40. 遊樂園幸運摩天輪 */
+  window.LOTTO_PLUGINS.push({
+    title: '🎡 遊樂園幸運摩天輪', hint: '點擊「啟動摩天輪！」，看看最高點停在哪個車廂！',
+    render(c, fn) {
+      let busy=false; const cars=[{bg:'#F6D27A',s:'top:-16px;left:51px'},{bg:'#F2A497',s:'top:51px;right:-16px'},{bg:'#A8D3E6',s:'bottom:-16px;left:51px'},{bg:'#B9DAA5',s:'top:51px;left:-16px'}];
+      c.innerHTML=`<div class="lp-stage ferris-stage"><div class="ferris-wheel" id="fw">${cars.map(x=>`<div class="ferris-car" style="background:${x.bg};${x.s}">⭐</div>`).join('')}</div><div class="ferris-center" id="fc">🎡</div></div><button type="button" class="btn sky sm" id="fb">🎡 啟動摩天輪！</button>`;
+      c.querySelector('#fb').onclick=async function(){
+        if(busy)return; busy=true; this.disabled=true; c.querySelector('#fw').style.transform=`rotate(${720+Math.floor(Math.random()*360)}deg)`;
+        setMsg('摩天輪緩緩升上高空，風景真美…');
+        const [res]=await Promise.all([fn(), new Promise(r=>setTimeout(r,1400))]);
+        if(res && (res.ok || res.already)){ c.querySelector('#fc').textContent=`+${res.points} 分`; setMsg(`摩天輪抵達最高點！獲得 +${res.points} 分！`); showScoreBanner(c,res.points); }
       };
     }
   });
